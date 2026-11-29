@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Connectivity (Wi-Fi & Bluetooth)
+Comment=Manage Wi-Fi, Bluetooth, and PS5 DualSense controller
+Exec=__HOME__/bin/connectivity-center
+Icon=network-wireless-symbolic
+Terminal=false
+Type=Application
+Categories=Settings;Network;
+Keywords=wifi;bluetooth;network;ps5;dualsense;controller;connectivity;

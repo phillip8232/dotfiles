@@ -143,6 +143,17 @@ if ! command -v gh >/dev/null 2>&1; then
   ln -sf "$HOME_DIR/.local/bin/gh" "$HOME_DIR/bin/gh"
 fi
 
+if ! command -v btop >/dev/null 2>&1; then
+  BTOP_URL=$(curl -fsSL https://api.github.com/repos/aristocratos/btop/releases/latest | grep '"browser_download_url"' | grep -iE 'x86_64.*linux.*musl\.tar\.gz"' | head -n 1 | cut -d'"' -f4)
+  if [[ -n "$BTOP_URL" ]]; then
+    curl -fsSL "$BTOP_URL" -o "$TMP_DIR/btop.tar.gz"
+    tar -xzf "$TMP_DIR/btop.tar.gz" -C "$TMP_DIR"
+    find "$TMP_DIR" -path '*/bin/btop' -type f -exec cp {} "$HOME_DIR/.local/bin/btop" \;
+    chmod +x "$HOME_DIR/.local/bin/btop"
+    ln -sf "$HOME_DIR/.local/bin/btop" "$HOME_DIR/bin/btop"
+  fi
+fi
+
 if ! command -v agy >/dev/null 2>&1 && [[ ! -x "$HOME_DIR/.local/bin/agy" ]]; then
   curl -fsSL https://antigravity.google/cli/install.sh | bash || true
   [[ -x "$HOME_DIR/.local/bin/agy" ]] && ln -sf "$HOME_DIR/.local/bin/agy" "$HOME_DIR/bin/agy"
@@ -184,12 +195,16 @@ render_template "$REPO_DIR/docs/hyprland-keybinds.csv" "$HOME_DIR/Documents/hypr
 render_template "$REPO_DIR/shell/bashrc" "$HOME_DIR/.bashrc"
 render_template "$REPO_DIR/shell/zshrc" "$HOME_DIR/.zshrc"
 
-for script in spotlight-search keybinds-cheatsheet kitty-admin apply-boot-and-login-rice.sh ladybird moonlight steam; do
+for script in spotlight-search keybinds-cheatsheet kitty-admin connectivity-center pair-ps5-controller apply-boot-and-login-rice.sh ladybird moonlight steam; do
   render_template "$REPO_DIR/bin/$script" "$HOME_DIR/bin/$script"
   chmod +x "$HOME_DIR/bin/$script"
 done
 
-for d in spotlight-search.desktop keybinds-cheatsheet.desktop kitty.desktop antigravity.desktop; do
+mkdir -p "$HOME_DIR/.config/btop/themes"
+cp "$REPO_DIR/config/btop/btop.conf" "$HOME_DIR/.config/btop/"
+cp "$REPO_DIR/config/btop/themes/obsidian-mono.theme" "$HOME_DIR/.config/btop/themes/"
+
+for d in spotlight-search.desktop keybinds-cheatsheet.desktop kitty.desktop antigravity.desktop task-manager.desktop connectivity-center.desktop; do
   render_template "$REPO_DIR/local/share/applications/$d" "$HOME_DIR/.local/share/applications/$d"
 done
 render_template "$REPO_DIR/local/share/xfce4/helpers/kitty.desktop" "$HOME_DIR/.local/share/xfce4/helpers/kitty.desktop"
@@ -287,8 +302,12 @@ if command -v xfconf-query >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
   xfconf-query -c xfce4-panel -p /panels/panel-1/position -n -t string -s "p=9;x=683;y=17"
   xfconf-query -c xfce4-panel -p /panels/panel-1/position-locked -n -t bool -s true
   xfconf-query -c xfce4-panel -p /panels/panel-1/enable-struts -n -t bool -s true
+  mkdir -p "$HOME_DIR/.config/xfce4/panel/launcher-16"
+  cp "$HOME_DIR/.local/share/applications/connectivity-center.desktop" "$HOME_DIR/.config/xfce4/panel/launcher-16/connectivity.desktop"
+  xfconf-query -c xfce4-panel -p /plugins/plugin-16 -n -t string -s "launcher"
+  xfconf-query -c xfce4-panel -p /plugins/plugin-16/items -n -a -t string -s "connectivity.desktop"
   xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -n -a \
-    -t int -s 7 -t int -s 4 -t int -s 2 -t int -s 3 -t int -s 12 -t int -s 15 -t int -s 6 -t int -s 8 -t int -s 9
+    -t int -s 7 -t int -s 4 -t int -s 2 -t int -s 3 -t int -s 12 -t int -s 15 -t int -s 6 -t int -s 16 -t int -s 8 -t int -s 9
   xfconf-query -c xfce4-panel -p /plugins/plugin-15 -n -t string -s "separator"
   xfconf-query -c xfce4-panel -p /plugins/plugin-15/expand -n -t bool -s true
   xfconf-query -c xfce4-panel -p /plugins/plugin-15/style -n -t uint -s 0
@@ -347,10 +366,12 @@ if command -v xfconf-query >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>b' -n -t string -s 'exo-open --launch WebBrowser'
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>e' -n -t string -s 'thunar'
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>r' -n -t string -s "$HOME_DIR/bin/spotlight-search"
+  xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>n' -n -t string -s "$HOME_DIR/bin/connectivity-center"
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>l' -n -t string -s 'dm-tool lock'
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>m' -n -t string -s 'xfce4-session-logout'
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Shift><Super>s' -n -t string -s 'xfce4-screenshooter -r'
-  xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Shift><Super>m' -n -t string -s 'xfce4-taskmanager'
+  xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Primary><Shift>m' -n -t string -s "$HOME_DIR/.local/bin/kitty --start-as=maximized --title=TaskManager $HOME_DIR/.local/bin/btop"
+  xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Shift><Super>m' -n -t string -s "$HOME_DIR/.local/bin/kitty --start-as=maximized --title=TaskManager $HOME_DIR/.local/bin/btop"
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Shift><Super>x' -n -t string -s 'xkill'
 
   xfconf-query -c xfce4-keyboard-shortcuts -p '/xfwm4/custom/<Super>q' -n -t string -s 'close_window_key'

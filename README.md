@@ -63,6 +63,8 @@ sudo ~/bin/apply-boot-and-login-rice.sh
 | `Super + F` / `Super + V` | Fullscreen / Maximize |
 | `Super + Arrows` | Tile Half (`Shift`/`Ctrl` + `Left`/`Right` for quarters) |
 | `Super + 1..4` / `Shift + 1..4` | Switch / Move Window to Workspace 1–4 |
+| `Super + N` | Connectivity Center (Wi-Fi, Bluetooth & PS5 Pairing) |
+| `Ctrl + Shift + M` | Task Manager (`btop`) |
 | `Super + L` / `Super + M` | Lock Screen / Logout |
 | `Super + Shift + S` | Region Screenshot |
 | `Ctrl + Shift + A` / `O` *(Kitty)* | Antigravity CLI (`agy`) Tab / Split |
