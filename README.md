@@ -1,43 +1,65 @@
-# Obsidian Monochrome + Goddess Hana XFCE Dotfiles
+<div align="center">
 
-A lightweight, solid **Obsidian & Halo White** monochrome XFCE desktop rice featuring **Goddess Hana (halo & butterflies)**, **Hyprland-style keybinds**, a custom **macOS Spotlight-style app & file search**, a **Kitty + Fastfetch + Starship** anime terminal, and **Ladybird / Moonlight / Steam / Antigravity CLI**.
+# Obsidian Mono × Goddess Hana
 
-## Highlights
-- **Ultra-Lightweight Solid Theme (`Obsidian-Mono`)**: 2.2 KB CSS built on GTK's compiled `Adwaita-dark` engine + solid OLED black `xfwm4` borders (zero transparency everywhere except Kitty terminal).
-- **Icons, Cursors & Fonts**: `Papirus-Dark` (monochrome white folders), `Bibata-Modern-Classic` cursors, `Inter`, and `JetBrainsMono Nerd Font`.
-- **Flat, Borderless Top Bar & Auto-Hiding Bottom Dock**: Flush full-width top bar with zero borders/rounding and minimal RAM overhead.
-- **Kitty Terminal (`0.86` translucency)**: Native HD **Goddess Hana** portrait in Fastfetch (`kitty-direct`), monochrome Starship powerline prompt, `eza` icon listings, and Antigravity CLI (`agy`) keybinds.
-- **Custom GTK3 Tools**:
-  - **`Super + R`** — Spotlight-style app, file, folder, calculator, web, and shell launcher (`bin/spotlight-search`).
-  - **`Super + /`** — Searchable keybinds spreadsheet viewer (`bin/keybinds-cheatsheet`).
-- **Apps Installed via User Flatpak**: **Ladybird Browser** (set as default browser), **Moonlight**, and **Steam**.
+![XFCE](https://img.shields.io/badge/DE-XFCE_4.18-111114?style=flat-square&logo=xfce&logoColor=f4f4f5)
+![Theme](https://img.shields.io/badge/Theme-Obsidian--Mono_(2.2KB)-111114?style=flat-square&logoColor=f4f4f5)
+![Terminal](https://img.shields.io/badge/Terminal-Kitty_+_Starship_+_Fastfetch-111114?style=flat-square&logoColor=f4f4f5)
+![Browser](https://img.shields.io/badge/Browser-Ladybird-111114?style=flat-square&logoColor=f4f4f5)
 
-## Install on a New Laptop
+<br>
+
+### Desktop
+![Desktop](screenshots/desktop.png)
+
+### Terminal (`Super + Enter`)
+![Terminal](screenshots/terminal.png)
+
+<table>
+  <tr>
+    <td align="center"><b>Spotlight Search (<code>Super + R</code>)</b></td>
+    <td align="center"><b>Keybinds Cheatsheet (<code>Super + /</code>)</b></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/spotlight.png" alt="Spotlight Search" /></td>
+    <td><img src="screenshots/keybinds.png" alt="Keybinds Cheatsheet" /></td>
+  </tr>
+</table>
+
+</div>
+
+---
+
+## Install
+
 ```bash
 git clone https://github.com/phillip8232/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-chmod +x install.sh
 ./install.sh
 ```
 
-### Optional: Silent GRUB & Riced LightDM Login/Lock Screen
+### Optional — Silent GRUB & Lock/Login Screen
 ```bash
 sudo ~/bin/apply-boot-and-login-rice.sh
 ```
 
-## Keybinds Quick Reference (`Super + /` anytime)
-| Keybind | Action |
+---
+
+## Keybinds
+
+| Shortcut | Action |
 | :--- | :--- |
-| `Super + R` | Spotlight App & File Search |
-| `Super + /` | Toggle Keybinds Spreadsheet |
-| `Super + Return` | Maximized Kitty Terminal |
-| `Super + Shift + Return` | Admin Kitty Terminal (`sudo -v`) |
-| `Super + C` | Open Antigravity |
-| `Super + B` | Open Default Browser (Ladybird) |
-| `Super + E` | Open File Manager (Thunar) |
-| `Super + Q` | Close Active Window |
+| `Super + R` | Spotlight App & File Search (`Shift + Enter` reveals in Thunar) |
+| `Super + /` | Keybinds Cheatsheet |
+| `Super + Enter` | Maximized Kitty Terminal |
+| `Super + Shift + Enter` | Admin Kitty Terminal (`sudo -v`) |
+| `Super + B` | Ladybird Browser |
+| `Super + E` | Thunar File Manager |
+| `Super + C` | Antigravity |
+| `Super + Q` | Close Window |
 | `Super + F` / `Super + V` | Fullscreen / Maximize |
-| `Super + Arrows` | Tile Left / Right / Up / Down |
+| `Super + Arrows` | Tile Half (`Shift`/`Ctrl` + `Left`/`Right` for quarters) |
 | `Super + 1..4` / `Shift + 1..4` | Switch / Move Window to Workspace 1–4 |
-| `Super + L` / `Super + M` | Lock Screen / Logout Dialog |
-| `Ctrl + Shift + A` / `O` *(in Kitty)* | Launch Antigravity CLI (`agy`) Tab / Split |
+| `Super + L` / `Super + M` | Lock Screen / Logout |
+| `Super + Shift + S` | Region Screenshot |
+| `Ctrl + Shift + A` / `O` *(Kitty)* | Antigravity CLI (`agy`) Tab / Split |

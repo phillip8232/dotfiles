@@ -355,10 +355,6 @@ class SpotlightWindow(Gtk.Window):
         self.set_border_width(16)
 
         screen = Gdk.Screen.get_default()
-        visual = screen.get_rgba_visual()
-        if visual is not None:
-            self.set_visual(visual)
-            self.set_app_paintable(True)
 
         provider = Gtk.CssProvider()
         provider.load_from_data(CSS)
