@@ -258,7 +258,8 @@ TerminalScreen {
 .thunar toolbar,
 .thunar .primary-toolbar {
     background-color: #111114;
-    border-bottom: 1px solid #222228;
+    border: none;
+    border-bottom: none;
     padding: 4px 8px;
 }
 
@@ -306,7 +307,8 @@ TerminalScreen {
 .thunar .shortcuts-pane .view {
     background-color: #121215;
     color: #d4d4d8;
-    border-right: 1px solid #222228;
+    border: none;
+    border-right: none;
     padding: 4px 2px;
 }
 
@@ -327,7 +329,8 @@ TerminalScreen {
 
 .thunar notebook header {
     background-color: #111114;
-    border-bottom: 1px solid #222228;
+    border: none;
+    border-bottom: none;
 }
 
 .thunar notebook tab {
@@ -341,15 +344,22 @@ TerminalScreen {
 .thunar notebook tab:checked {
     background-color: #222228;
     color: #ffffff;
-    border-bottom: 2px solid #f4f4f5;
+    border: none;
 }
 
 .thunar statusbar {
     background-color: #111114;
-    border-top: 1px solid #222228;
+    border: none;
+    border-top: none;
     color: #71717a;
     font-size: 9pt;
     padding: 2px 8px;
+}
+
+.thunar paned separator {
+    background-color: #121215;
+    min-width: 0px;
+    min-height: 0px;
 }
 
 /* --- Solid Lock Screen Dialog (xfce4-screensaver) --- */

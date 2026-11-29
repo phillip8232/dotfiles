@@ -5,9 +5,9 @@ full_width_title=true
 frame_border_top=6
 maximized_offset=0
 
-active_text_color=active_text_color_2
+active_text_color=#f4f4f5
 active_text_shadow_color=active_hilight_2
-inactive_text_color=inactive_text_color_2
+inactive_text_color=#71717a
 inactive_text_shadow_color=inactive_hilight_2
 
 shadow_delta_height=2

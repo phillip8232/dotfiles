@@ -3,8 +3,8 @@ static char *top_right_active[] = {
 /* columns rows colors chars-per-pixel */
 "8 36 3 1 ",
 "  c None",
-". c #2C2C2C s active_color_2",
-"X c gray88 s active_color_1",
+". c #111114",
+"X c #111114",
 /* pixels */
 "XXX     ",
 "XXXXX   ",
