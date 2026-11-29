@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Interactive admin-authenticated Kitty terminal (prompts for your sudo password)
+echo ""
+echo "  ✦ Admin Terminal — authenticate once to cache sudo in this tab"
+echo ""
+if sudo -v; then
+  echo ""
+  echo "  ✓ sudo cached for this terminal session (type 'agy' here to use it in the same TTY)."
+  echo ""
+else
+  echo ""
+  echo "  ! sudo authentication cancelled — continuing as regular user."
+  echo ""
+fi
+exec bash -i

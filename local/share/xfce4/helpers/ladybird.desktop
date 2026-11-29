@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Icon=org.ladybird.Ladybird
+Type=X-XFCE-Helper
+Name=Ladybird
+StartupNotify=false
+X-XFCE-Binaries=flatpak;Ladybird;ladybird;
+X-XFCE-Category=WebBrowser
+X-XFCE-Commands=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=Ladybird org.ladybird.Ladybird;
+X-XFCE-CommandsWithParameter=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=Ladybird --file-forwarding org.ladybird.Ladybird @@u %s @@;

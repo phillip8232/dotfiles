@@ -1,0 +1,731 @@
+#!/usr/bin/env python3
+"""
+Catppuccin Mocha Spotlight-style Launcher & File Search for XFCE.
+Searches Applications (system + Flatpak + user), Files & Folders in ~,
+inline math expressions, and quick web/command actions.
+"""
+
+import ast
+import operator
+import os
+import signal
+import subprocess
+import sys
+import threading
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk, Gio, GLib, Pango
+
+PID_FILE = "/tmp/catppuccin-spotlight.pid"
+HOME = os.path.expanduser("~")
+SKIP_DIRS = {
+    ".cache",
+    ".git",
+    ".local",
+    ".var",
+    ".mozilla",
+    ".npm",
+    ".cargo",
+    ".rustup",
+    "node_modules",
+    "__pycache__",
+    ".Trash",
+    ".pki",
+    ".gnupg",
+}
+
+CSS = b"""
+window#spotlight-win {
+    background-color: #111114;
+    border: 2px solid #e4e4e7;
+    border-radius: 14px;
+    color: #e4e4e7;
+    font-family: "Inter", sans-serif;
+}
+
+#search-bar {
+    background-color: #1c1c21;
+    color: #ffffff;
+    border: 1px solid #3f3f46;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14pt;
+    caret-color: #ffffff;
+}
+
+#search-bar:focus {
+    border-color: #e4e4e7;
+}
+
+list {
+    background-color: #111114;
+}
+
+row.result-row {
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin: 2px 4px;
+    background-color: #111114;
+}
+
+row.result-row:hover {
+    background-color: #1c1c22;
+}
+
+row.result-row:selected {
+    background-color: #27272e;
+    border-left: 3px solid #f4f4f5;
+}
+
+#row-title {
+    color: #f4f4f5;
+    font-size: 11pt;
+    font-weight: 600;
+}
+
+#row-sub {
+    color: #a1a1aa;
+    font-size: 8.8pt;
+}
+
+#badge-app {
+    background-color: #27272e;
+    color: #f4f4f5;
+    border: 1px solid #3f3f46;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 8pt;
+    font-weight: 700;
+}
+
+#badge-file {
+    background-color: #1c1c22;
+    color: #d4d4d8;
+    border: 1px solid #3f3f46;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 8pt;
+    font-weight: 700;
+}
+
+#badge-folder {
+    background-color: #1c1c22;
+    color: #e4e4e7;
+    border: 1px solid #52525b;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 8pt;
+    font-weight: 700;
+}
+
+#badge-calc {
+    background-color: #27272e;
+    color: #ffffff;
+    border: 1px solid #52525b;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 8pt;
+    font-weight: 700;
+}
+
+#badge-web {
+    background-color: #1c1c22;
+    color: #d4d4d8;
+    border: 1px solid #3f3f46;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 8pt;
+    font-weight: 700;
+}
+
+#hint-footer {
+    color: #71717a;
+    font-size: 8.5pt;
+    padding-top: 4px;
+}
+
+scrolledwindow {
+    border: none;
+}
+"""
+
+SAFE_OPS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+    ast.Pow: operator.pow,
+    ast.USub: operator.neg,
+    ast.UAdd: operator.pos,
+}
+
+
+def safe_eval_math(expr: str):
+    s = expr.strip()
+    if s.startswith("="):
+        s = s[1:].strip()
+    if not s or not any(ch.isdigit() for ch in s):
+        return None
+    if not all(ch in "0123456789.+-*/()%^ " for ch in s):
+        return None
+    s = s.replace("^", "**")
+    try:
+        tree = ast.parse(s, mode="eval")
+
+        def _eval(node):
+            if isinstance(node, ast.Expression):
+                return _eval(node.body)
+            if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+                return node.value
+            if isinstance(node, ast.BinOp) and type(node.op) in SAFE_OPS:
+                left = _eval(node.left)
+                right = _eval(node.right)
+                if isinstance(node.op, ast.Pow) and abs(right) > 1000:
+                    raise ValueError("exponent too large")
+                return SAFE_OPS[type(node.op)](left, right)
+            if isinstance(node, ast.UnaryOp) and type(node.op) in SAFE_OPS:
+                return SAFE_OPS[type(node.op)](_eval(node.operand))
+            raise ValueError("unsupported")
+
+        res = _eval(tree)
+        if isinstance(res, float) and res.is_integer():
+            return str(int(res))
+        if isinstance(res, float):
+            return f"{res:.6f}".rstrip("0").rstrip(".")
+        return str(res)
+    except Exception:
+        return None
+
+
+def toggle_existing_instance():
+    if os.path.exists(PID_FILE):
+        try:
+            with open(PID_FILE, "r", encoding="utf-8") as f:
+                old_pid = int(f.read().strip())
+            if old_pid != os.getpid():
+                os.kill(old_pid, signal.SIGTERM)
+                try:
+                    os.remove(PID_FILE)
+                except OSError:
+                    pass
+                sys.exit(0)
+        except (ValueError, ProcessLookupError, PermissionError):
+            pass
+    with open(PID_FILE, "w", encoding="utf-8") as f:
+        f.write(str(os.getpid()))
+
+
+def cleanup_and_quit(*_args):
+    try:
+        if os.path.exists(PID_FILE):
+            with open(PID_FILE, "r", encoding="utf-8") as f:
+                if f.read().strip() == str(os.getpid()):
+                    os.remove(PID_FILE)
+    except OSError:
+        pass
+    Gtk.main_quit()
+
+
+def load_applications():
+    apps = []
+    seen = set()
+    for info in Gio.AppInfo.get_all():
+        if not info.should_show():
+            continue
+        name = info.get_display_name() or info.get_name() or ""
+        if not name:
+            continue
+        app_id = info.get_id() or name
+        if app_id in seen:
+            continue
+        seen.add(app_id)
+        desc = info.get_description() or ""
+        exe = info.get_executable() or ""
+        icon = info.get_icon()
+        apps.append(
+            {
+                "kind": "app",
+                "title": name,
+                "subtitle": desc or exe,
+                "search": f"{name} {desc} {exe} {app_id}".lower(),
+                "icon": icon,
+                "app_info": info,
+            }
+        )
+    apps.sort(key=lambda x: x["title"].lower())
+    return apps
+
+
+def scan_home_files(max_depth=5, max_items=6000):
+    items = []
+    priority_roots = [
+        "Desktop",
+        "Documents",
+        "Downloads",
+        "Pictures",
+        "Videos",
+        "Music",
+        "bin",
+        ".config",
+    ]
+    visited = set()
+
+    def walk_root(root_path, depth_limit):
+        if not os.path.isdir(root_path) or root_path in visited:
+            return
+        visited.add(root_path)
+        base_depth = root_path.rstrip(os.sep).count(os.sep)
+        for dirpath, dirnames, filenames in os.walk(root_path, followlinks=False):
+            cur_depth = dirpath.rstrip(os.sep).count(os.sep) - base_depth
+            dirnames[:] = [
+                d
+                for d in dirnames
+                if d not in SKIP_DIRS and not (cur_depth > 0 and d.startswith("."))
+            ]
+            rel_dir = dirpath.replace(HOME, "~", 1)
+            for d in dirnames:
+                full = os.path.join(dirpath, d)
+                items.append(
+                    {
+                        "kind": "folder",
+                        "title": d,
+                        "subtitle": rel_dir,
+                        "path": full,
+                        "search": f"{d} {rel_dir}".lower(),
+                    }
+                )
+                if len(items) >= max_items:
+                    return
+            for fn in filenames:
+                if fn.startswith(".") and cur_depth > 0:
+                    continue
+                full = os.path.join(dirpath, fn)
+                items.append(
+                    {
+                        "kind": "file",
+                        "title": fn,
+                        "subtitle": rel_dir,
+                        "path": full,
+                        "search": f"{fn} {rel_dir}".lower(),
+                    }
+                )
+                if len(items) >= max_items:
+                    return
+            if cur_depth >= depth_limit:
+                dirnames[:] = []
+
+    for sub in priority_roots:
+        walk_root(os.path.join(HOME, sub), max_depth)
+        if len(items) >= max_items:
+            break
+
+    # Also include top-level files in ~
+    try:
+        for entry in os.scandir(HOME):
+            if entry.is_file() and not entry.name.startswith("."):
+                items.append(
+                    {
+                        "kind": "file",
+                        "title": entry.name,
+                        "subtitle": "~",
+                        "path": entry.path,
+                        "search": entry.name.lower(),
+                    }
+                )
+    except OSError:
+        pass
+    return items
+
+
+class SpotlightWindow(Gtk.Window):
+    def __init__(self):
+        super().__init__(type=Gtk.WindowType.TOPLEVEL)
+        self.set_name("spotlight-win")
+        self.set_title("Spotlight Search")
+        self.set_decorated(False)
+        self.set_resizable(False)
+        self.set_keep_above(True)
+        self.set_skip_taskbar_hint(True)
+        self.set_skip_pager_hint(True)
+        self.set_default_size(680, 480)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_border_width(16)
+
+        screen = Gdk.Screen.get_default()
+        visual = screen.get_rgba_visual()
+        if visual is not None:
+            self.set_visual(visual)
+            self.set_app_paintable(True)
+
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+        self.apps = load_applications()
+        self.files = []
+        self.files_ready = False
+        self.current_results = []
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        self.add(root)
+
+        self.entry = Gtk.Entry()
+        self.entry.set_name("search-bar")
+        self.entry.set_placeholder_text(
+            "✦  Search apps, files, folders, math (= 2+2), or web (? query)..."
+        )
+        self.entry.set_icon_from_icon_name(Gtk.EntryIconPosition.PRIMARY, "system-search-symbolic")
+        self.entry.connect("changed", self.on_query_changed)
+        self.entry.connect("activate", self.on_activate)
+        root.pack_start(self.entry, False, False, 0)
+
+        self.listbox = Gtk.ListBox()
+        self.listbox.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        self.listbox.connect("row-activated", self.on_row_activated)
+
+        self.scroll = Gtk.ScrolledWindow()
+        self.scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        self.scroll.set_min_content_height(350)
+        self.scroll.add(self.listbox)
+        root.pack_start(self.scroll, True, True, 0)
+
+        self.footer = Gtk.Label(
+            label="Enter: Open  •  Shift+Enter: Reveal in Thunar  •  ↑/↓: Navigate  •  Esc: Close"
+        )
+        self.footer.set_name("hint-footer")
+        self.footer.set_halign(Gtk.Align.START)
+        root.pack_start(self.footer, False, False, 0)
+
+        self.connect("key-press-event", self.on_key_press)
+        self.connect("focus-out-event", self.on_focus_out)
+        self.connect("destroy", cleanup_and_quit)
+
+        # Index home files asynchronously so the popup opens instantaneously (<50ms)
+        threading.Thread(target=self._bg_index_files, daemon=True).start()
+        self.populate_results("")
+        self.entry.grab_focus()
+
+    def _bg_index_files(self):
+        scanned = scan_home_files()
+        GLib.idle_add(self._on_files_indexed, scanned)
+
+    def _on_files_indexed(self, scanned):
+        self.files = scanned
+        self.files_ready = True
+        q = self.entry.get_text().strip()
+        if q:
+            self.populate_results(q)
+        return False
+
+    def score_item(self, item, tokens):
+        title = item["title"].lower()
+        hay = item["search"]
+        if not all(t in hay for t in tokens):
+            return None
+        score = 0
+        joined = " ".join(tokens)
+        if title == joined:
+            score += 200
+        elif title.startswith(joined):
+            score += 140
+        elif all(t in title for t in tokens):
+            score += 90
+        else:
+            score += 30
+        if item["kind"] == "app":
+            score += 45
+        elif item["kind"] == "folder":
+            score += 10
+        score -= min(len(title), 40) * 0.2
+        return score
+
+    def populate_results(self, query: str):
+        for child in self.listbox.get_children():
+            self.listbox.remove(child)
+        self.current_results = []
+
+        q = query.strip()
+        if not q:
+            # Show popular / favorite apps upfront when empty
+            preferred = [
+                "Ladybird",
+                "Antigravity",
+                "Kitty Terminal",
+                "Moonlight",
+                "Steam",
+                "Thunar",
+                "Keybinds Cheatsheet",
+            ]
+            picked = []
+            for p in preferred:
+                for a in self.apps:
+                    if a["title"].lower() == p.lower() and a not in picked:
+                        picked.append(a)
+            for a in self.apps:
+                if len(picked) >= 12:
+                    break
+                if a not in picked:
+                    picked.append(a)
+            self.current_results = picked[:12]
+        else:
+            results = []
+            # 1. Quick shell command (> cmd)
+            if q.startswith(">") and len(q) > 1:
+                cmd = q[1:].strip()
+                results.append(
+                    (
+                        999,
+                        {
+                            "kind": "cmd",
+                            "title": f"Run in Kitty: {cmd}",
+                            "subtitle": "Execute shell command in maximized Kitty",
+                            "cmd": cmd,
+                        },
+                    )
+                )
+
+            # 2. Inline calculator
+            calc_val = safe_eval_math(q)
+            if calc_val is not None:
+                results.append(
+                    (
+                        950,
+                        {
+                            "kind": "calc",
+                            "title": f"= {calc_val}",
+                            "subtitle": f"Press Enter to copy '{calc_val}' to clipboard",
+                            "value": calc_val,
+                        },
+                    )
+                )
+
+            # 3. Direct web search (? query)
+            if q.startswith("?") and len(q) > 1:
+                term = q[1:].strip()
+                results.append(
+                    (
+                        940,
+                        {
+                            "kind": "web",
+                            "title": f"Search Web: {term}",
+                            "subtitle": "Open search in default browser (Ladybird)",
+                            "query": term,
+                        },
+                    )
+                )
+            else:
+                tokens = q.lower().split()
+                for app in self.apps:
+                    sc = self.score_item(app, tokens)
+                    if sc is not None:
+                        results.append((sc, app))
+                for fitem in self.files:
+                    sc = self.score_item(fitem, tokens)
+                    if sc is not None:
+                        results.append((sc, fitem))
+
+                results.sort(key=lambda x: -x[0])
+                results = results[:22]
+
+                # Always offer fallback web search at the end
+                results.append(
+                    (
+                        -10,
+                        {
+                            "kind": "web",
+                            "title": f"Search Web for \"{q}\"",
+                            "subtitle": "Open DuckDuckGo search in Ladybird",
+                            "query": q,
+                        },
+                    )
+                )
+
+            self.current_results = [r[1] for r in results]
+
+        for item in self.current_results:
+            row = self._build_row(item)
+            self.listbox.add(row)
+
+        self.listbox.show_all()
+        first = self.listbox.get_row_at_index(0)
+        if first is not None:
+            self.listbox.select_row(first)
+
+    def _build_row(self, item):
+        row = Gtk.ListBoxRow()
+        row.get_style_context().add_class("result-row")
+        row.item_data = item
+
+        hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        row.add(hbox)
+
+        # Icon
+        icon_widget = None
+        if item["kind"] == "app" and item.get("icon") is not None:
+            icon_widget = Gtk.Image.new_from_gicon(item["icon"], Gtk.IconSize.LARGE_TOOLBAR)
+        elif item["kind"] == "folder":
+            icon_widget = Gtk.Image.new_from_icon_name("folder", Gtk.IconSize.LARGE_TOOLBAR)
+        elif item["kind"] == "file":
+            icon_widget = Gtk.Image.new_from_icon_name("text-x-generic", Gtk.IconSize.LARGE_TOOLBAR)
+        elif item["kind"] == "calc":
+            icon_widget = Gtk.Image.new_from_icon_name("accessories-calculator", Gtk.IconSize.LARGE_TOOLBAR)
+        elif item["kind"] == "web":
+            icon_widget = Gtk.Image.new_from_icon_name("web-browser", Gtk.IconSize.LARGE_TOOLBAR)
+        else:
+            icon_widget = Gtk.Image.new_from_icon_name("utilities-terminal", Gtk.IconSize.LARGE_TOOLBAR)
+        icon_widget.set_pixel_size(28)
+        hbox.pack_start(icon_widget, False, False, 0)
+
+        # Title + Subtitle
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        title_lbl = Gtk.Label(label=item["title"])
+        title_lbl.set_name("row-title")
+        title_lbl.set_halign(Gtk.Align.START)
+        title_lbl.set_ellipsize(Pango.EllipsizeMode.END)
+        vbox.pack_start(title_lbl, False, False, 0)
+
+        sub_lbl = Gtk.Label(label=item.get("subtitle", ""))
+        sub_lbl.set_name("row-sub")
+        sub_lbl.set_halign(Gtk.Align.START)
+        sub_lbl.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+        vbox.pack_start(sub_lbl, False, False, 0)
+        hbox.pack_start(vbox, True, True, 0)
+
+        # Category badge
+        badge_map = {
+            "app": ("App", "badge-app"),
+            "file": ("File", "badge-file"),
+            "folder": ("Folder", "badge-folder"),
+            "calc": ("Calc", "badge-calc"),
+            "web": ("Web", "badge-web"),
+            "cmd": ("Shell", "badge-app"),
+        }
+        btext, bname = badge_map.get(item["kind"], ("Item", "badge-file"))
+        badge = Gtk.Label(label=btext)
+        badge.set_name(bname)
+        badge.set_valign(Gtk.Align.CENTER)
+        hbox.pack_end(badge, False, False, 0)
+
+        return row
+
+    def on_query_changed(self, entry):
+        self.populate_results(entry.get_text())
+
+    def _move_selection(self, delta):
+        rows = self.listbox.get_children()
+        if not rows:
+            return
+        cur = self.listbox.get_selected_row()
+        idx = rows.index(cur) if cur in rows else 0
+        nxt = (idx + delta) % len(rows)
+        target = rows[nxt]
+        self.listbox.select_row(target)
+        alloc = target.get_allocation()
+        adj = self.scroll.get_vadjustment()
+        if alloc.y < adj.get_value():
+            adj.set_value(alloc.y)
+        elif alloc.y + alloc.height > adj.get_value() + adj.get_page_size():
+            adj.set_value(alloc.y + alloc.height - adj.get_page_size())
+
+    def on_key_press(self, _widget, event):
+        if event.keyval == Gdk.KEY_Escape:
+            cleanup_and_quit()
+            return True
+        if event.keyval in (Gdk.KEY_Down, Gdk.KEY_Tab):
+            self._move_selection(1)
+            return True
+        if event.keyval in (Gdk.KEY_Up, Gdk.KEY_ISO_Left_Tab):
+            self._move_selection(-1)
+            return True
+        if event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
+            reveal = bool(event.state & Gdk.ModifierType.SHIFT_MASK)
+            row = self.listbox.get_selected_row()
+            if row is not None:
+                self.launch_item(row.item_data, reveal_in_folder=reveal)
+            return True
+        return False
+
+    def on_activate(self, _entry):
+        row = self.listbox.get_selected_row()
+        if row is not None:
+            self.launch_item(row.item_data, reveal_in_folder=False)
+
+    def on_row_activated(self, _lb, row):
+        if row is not None:
+            self.launch_item(row.item_data, reveal_in_folder=False)
+
+    def on_focus_out(self, _widget, _event):
+        cleanup_and_quit()
+        return False
+
+    def launch_item(self, item, reveal_in_folder=False):
+        kind = item["kind"]
+        if kind == "app":
+            try:
+                item["app_info"].launch([], None)
+            except Exception:
+                pass
+        elif kind == "folder":
+            subprocess.Popen(
+                ["thunar", item["path"]],
+                start_new_session=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        elif kind == "file":
+            if reveal_in_folder:
+                subprocess.Popen(
+                    ["thunar", os.path.dirname(item["path"])],
+                    start_new_session=True,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            else:
+                subprocess.Popen(
+                    ["xdg-open", item["path"]],
+                    start_new_session=True,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+        elif kind == "calc":
+            cb = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
+            cb.set_text(item["value"], -1)
+            cb.store()
+        elif kind == "web":
+            from urllib.parse import quote_plus
+
+            url = f"https://duckduckgo.com/?q={quote_plus(item['query'])}"
+            subprocess.Popen(
+                ["exo-open", "--launch", "WebBrowser", url],
+                start_new_session=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        elif kind == "cmd":
+            subprocess.Popen(
+                [
+                    "__HOME__/.local/bin/kitty",
+                    "--start-as=maximized",
+                    "bash",
+                    "-ic",
+                    f"{item['cmd']}; exec bash",
+                ],
+                start_new_session=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        cleanup_and_quit()
+
+
+if __name__ == "__main__":
+    toggle_existing_instance()
+    signal.signal(signal.SIGTERM, lambda *_: cleanup_and_quit())
+    win = SpotlightWindow()
+    win.show_all()
+    win.present()
+    Gtk.main()

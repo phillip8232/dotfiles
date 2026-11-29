@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Icon=__HOME__/.local/kitty.app/share/icons/hicolor/256x256/apps/kitty.png
+Type=X-XFCE-Helper
+Name=Kitty Terminal
+StartupNotify=true
+X-XFCE-Binaries=kitty;
+X-XFCE-Category=TerminalEmulator
+X-XFCE-Commands=__HOME__/.local/bin/kitty --start-as=maximized;
+X-XFCE-CommandsWithParameter=__HOME__/.local/bin/kitty --start-as=maximized -e %s;

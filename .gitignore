@@ -1,0 +1,14 @@
+# Never commit secrets, auth tokens, pairing certs, or caches
+*.key
+*.pem
+*.p12
+.env
+.env.*
+Cookies*
+*credentials*
+Moonlight.conf
+.DS_Store
+__pycache__/
+*.pyc
+*.bak
+*.log

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Keybinds Cheatsheet
+Comment=View Hyprland-style XFCE keyboard shortcuts spreadsheet
+Exec=__HOME__/bin/keybinds-cheatsheet
+Icon=preferences-desktop-keyboard-shortcuts
+Terminal=false
+Type=Application
+Categories=Settings;Utility;
+Keywords=keybinds;hotkeys;shortcuts;hyprland;cheatsheet;

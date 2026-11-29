@@ -1,0 +1,291 @@
+/* ============================================================
+ * Obsidian & Halo White Monochrome XFCE Styling (100% Solid)
+ * Designed to match Goddess Hana | GLSSWRKS + Graphite-Dark
+ * ============================================================ */
+
+/* --- Solid Flat Borderless Panels (No Rounding) --- */
+.xfce4-panel {
+    background-color: #111114;
+    border: none;
+    box-shadow: none;
+    border-radius: 0px;
+    color: #e4e4e7;
+    font-family: "Inter", sans-serif;
+    font-size: 10pt;
+}
+
+.xfce4-panel button,
+.xfce4-panel button:hover,
+.xfce4-panel button:checked,
+.xfce4-panel button:active {
+    border: none;
+    box-shadow: none;
+    border-radius: 0px;
+}
+
+.xfce4-panel button {
+    background-color: transparent;
+    border-radius: 0px;
+    color: #d4d4d8;
+    padding: 2px 6px;
+    margin: 2px 2px;
+    transition: all 140ms ease;
+}
+
+.xfce4-panel button:hover {
+    background-color: #27272d;
+    color: #ffffff;
+}
+
+.xfce4-panel button:checked,
+.xfce4-panel button:active {
+    background-color: #2e2e36;
+    color: #ffffff;
+}
+
+/* Whisker Menu Button */
+#whiskermenu-button {
+    background-color: #1c1c21;
+    border: none;
+    border-radius: 0px;
+    color: #f4f4f5;
+    font-weight: 600;
+    padding: 2px 10px;
+    margin: 0px 4px 0px 0px;
+}
+
+#whiskermenu-button:hover,
+#whiskermenu-button:checked {
+    background-color: #f4f4f5;
+    border: none;
+    color: #111114;
+}
+
+/* Workspace Switcher */
+.xfce4-panel widget#pager-4,
+#pager-4 {
+    background-color: #1a1a1f;
+    border: none;
+    border-radius: 0px;
+    margin: 0px 4px;
+    padding: 0px 2px;
+}
+
+#pager-4 button {
+    border: none;
+    border-radius: 0px;
+    min-width: 22px;
+    padding: 0px 6px;
+    margin: 0px 1px;
+    color: #a1a1aa;
+    font-weight: 600;
+}
+
+#pager-4 button:checked {
+    background-color: #f4f4f5;
+    color: #111114;
+}
+
+#pager-4 button:hover {
+    background-color: #2e2e36;
+    color: #ffffff;
+}
+
+/* Tasklist Window Buttons (Flat, Borderless) */
+.xfce4-panel .tasklist button {
+    background-color: #1a1a1f;
+    border: none;
+    box-shadow: none;
+    border-radius: 0px;
+    padding: 2px 10px;
+    margin: 0px 2px;
+    color: #a1a1aa;
+}
+
+.xfce4-panel .tasklist button:hover {
+    background-color: #27272e;
+    border: none;
+    color: #f4f4f5;
+}
+
+.xfce4-panel .tasklist button:checked {
+    background-color: #2c2c34;
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Clock */
+#clock-button {
+    background-color: #1a1a1f;
+    border: none;
+    border-radius: 0px;
+    color: #f4f4f5;
+    font-weight: 600;
+    padding: 2px 12px;
+    margin: 0px 4px;
+}
+
+#clock-button:hover {
+    background-color: #27272e;
+    border: none;
+    color: #ffffff;
+}
+
+/* Status Tray / Audio / Power / Notifications / Actions */
+#pulseaudio-button,
+#xfce4-power-manager-plugin,
+#xfce4-notification-plugin {
+    background-color: #1a1a1f;
+    border: none;
+    border-radius: 0px;
+    margin: 0px 2px;
+    padding: 2px 6px;
+}
+
+#actions-14 button {
+    background-color: #1a1a1f;
+    border: none;
+    border-radius: 0px;
+    color: #e4e4e7;
+    margin: 0px 0px 0px 2px;
+    padding: 2px 8px;
+}
+
+#actions-14 button:hover {
+    background-color: #2e2e36;
+    border: none;
+    color: #ffffff;
+}
+
+/* --- Solid Whisker Menu Popup --- */
+#whiskermenu-window {
+    background-color: #121215;
+    border: 1px solid #3f3f46;
+    border-radius: 12px;
+    color: #e4e4e7;
+}
+
+#whiskermenu-window entry {
+    background-color: #1c1c21;
+    border: 1px solid #3f3f46;
+    border-radius: 8px;
+    color: #f4f4f5;
+    padding: 6px 10px;
+    margin: 4px;
+}
+
+#whiskermenu-window entry:focus {
+    border-color: #e4e4e7;
+}
+
+#whiskermenu-window treeview,
+#whiskermenu-window iconview {
+    background-color: #121215;
+    color: #e4e4e7;
+    border-radius: 8px;
+}
+
+#whiskermenu-window treeview:selected,
+#whiskermenu-window iconview:selected {
+    background-color: #27272e;
+    color: #ffffff;
+}
+
+#whiskermenu-window button {
+    border-radius: 8px;
+    color: #d4d4d8;
+}
+
+#whiskermenu-window button:hover,
+#whiskermenu-window button:checked {
+    background-color: #27272e;
+    color: #ffffff;
+}
+
+/* --- Solid Notifications (xfce4-notifyd) --- */
+#XfceNotifyWindow {
+    background-color: #141418;
+    border: 1px solid #52525b;
+    border-radius: 10px;
+    color: #e4e4e7;
+}
+
+#XfceNotifyWindow label#summary {
+    font-weight: 700;
+    color: #ffffff;
+}
+
+/* --- Terminal Padding & Solid Monochrome Tabs (if xfce4-terminal opened) --- */
+VteTerminal,
+TerminalScreen {
+    padding: 14px 18px;
+    -VteTerminal-inner-border: 14px 18px;
+}
+
+.xfce4-terminal notebook header {
+    background-color: #111114;
+    border-bottom: 1px solid #2c2c32;
+}
+
+.xfce4-terminal notebook tab {
+    background-color: #18181c;
+    color: #a1a1aa;
+    border-radius: 8px 8px 0 0;
+    padding: 4px 10px;
+    margin: 2px 2px 0 2px;
+}
+
+.xfce4-terminal notebook tab:checked {
+    background-color: #27272e;
+    color: #ffffff;
+    border-bottom: 2px solid #f4f4f5;
+    font-weight: 600;
+}
+
+/* --- Solid Lock Screen Dialog (xfce4-screensaver) --- */
+#lock-dialog,
+.xfce4-screensaver-dialog,
+window.background.lock-dialog {
+    background-color: #111114;
+    border: 1px solid #3f3f46;
+    border-radius: 0px;
+    color: #f4f4f5;
+}
+
+#lock-dialog entry {
+    background-color: #1c1c21;
+    border: 1px solid #52525b;
+    border-radius: 0px;
+    color: #ffffff;
+    padding: 8px 12px;
+}
+
+#lock-dialog entry:focus {
+    border-color: #f4f4f5;
+}
+
+#lock-dialog button {
+    background-color: #1c1c21;
+    border: 1px solid #3f3f46;
+    border-radius: 0px;
+    color: #f4f4f5;
+    padding: 6px 14px;
+}
+
+#lock-dialog button:hover {
+    background-color: #f4f4f5;
+    color: #111114;
+}
+
+/* --- Desktop Icon Label Polish --- */
+XfdesktopIconView.view {
+    background: transparent;
+    color: #f4f4f5;
+    border-radius: 6px;
+}
+
+XfdesktopIconView.view:active {
+    background: #27272e;
+    color: #ffffff;
+}

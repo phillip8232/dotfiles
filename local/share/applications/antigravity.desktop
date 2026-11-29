@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Antigravity
+Comment=Google Antigravity AI Development Platform
+GenericName=AI Agent Platform
+Exec=__HOME__/.local/opt/Antigravity/antigravity %U
+Icon=antigravity
+Type=Application
+StartupNotify=true
+StartupWMClass=Antigravity
+Categories=Development;IDE;Utility;
+Keywords=antigravity;agy;ai;agent;google;
+MimeType=x-scheme-handler/antigravity;

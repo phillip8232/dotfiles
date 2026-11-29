@@ -1,0 +1,95 @@
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+@define-color theme_fg_color #e4e4e7;
+@define-color theme_text_color #f4f4f5;
+@define-color theme_bg_color #121215;
+@define-color theme_base_color #0e0e11;
+@define-color theme_selected_bg_color #3f3f46;
+@define-color theme_selected_fg_color #ffffff;
+@define-color insensitive_bg_color #16161a;
+@define-color insensitive_fg_color #71717a;
+@define-color insensitive_base_color #111114;
+@define-color theme_unfocused_fg_color #a1a1aa;
+@define-color theme_unfocused_text_color #d4d4d8;
+@define-color theme_unfocused_bg_color #121215;
+@define-color theme_unfocused_base_color #0e0e11;
+@define-color theme_unfocused_selected_bg_color #27272e;
+@define-color theme_unfocused_selected_fg_color #e4e4e7;
+@define-color borders #27272e;
+@define-color unfocused_borders #222228;
+
+window, dialog, .background {
+    background-color: #121215;
+    color: #e4e4e7;
+}
+
+headerbar, .titlebar {
+    background-color: #111114;
+    background-image: none;
+    border-bottom: 1px solid #27272e;
+    color: #f4f4f5;
+}
+
+menubar, menu, .menu, .csd .menu, popover, popover.background {
+    background-color: #141418;
+    border: 1px solid #2e2e36;
+    color: #e4e4e7;
+}
+
+menuitem:hover, modelbutton:hover {
+    background-color: #27272e;
+    color: #ffffff;
+}
+
+entry, textview, treeview.view, iconview.view {
+    background-color: #0e0e11;
+    color: #f4f4f5;
+}
+
+entry {
+    border: 1px solid #2e2e36;
+    border-radius: 6px;
+}
+
+entry:focus {
+    border-color: #e4e4e7;
+    box-shadow: none;
+}
+
+button {
+    background-color: #1c1c21;
+    background-image: none;
+    border: 1px solid #2e2e36;
+    color: #e4e4e7;
+    box-shadow: none;
+}
+
+button:hover {
+    background-color: #27272e;
+    border-color: #52525b;
+    color: #ffffff;
+}
+
+button:checked, button:active, button.suggested-action {
+    background-color: #e4e4e7;
+    border-color: #f4f4f5;
+    color: #111114;
+}
+
+scrollbar slider {
+    background-color: #3f3f46;
+}
+
+scrollbar slider:hover {
+    background-color: #71717a;
+}
+
+.sidebar, placessidebar, placessidebar list {
+    background-color: #0f0f12;
+    color: #d4d4d8;
+}
+
+selection, *:selected {
+    background-color: #3f3f46;
+    color: #ffffff;
+}

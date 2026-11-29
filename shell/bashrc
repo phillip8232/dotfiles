@@ -1,0 +1,61 @@
+# colors
+darkgrey="$(tput bold ; tput setaf 0)"
+white="$(tput bold ; tput setaf 7)"
+blue="$(tput bold; tput setaf 4)"
+cyan="$(tput bold; tput setaf 6)"
+nc="$(tput sgr0)"
+
+# exports
+export PATH="${HOME}/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:"
+export PATH="${PATH}/usr/local/sbin:/opt/bin:/usr/bin/core_perl:/usr/games/bin:"
+
+if [[ $EUID -eq 0 ]]; then
+  export PS1="\[$blue\][ \[$cyan\]\H \[$darkgrey\]\w\[$darkgrey\] \[$blue\]]\\[$darkgrey\]# \[$nc\]"
+else
+  export PS1="\[$blue\][ \[$cyan\]\H \[$darkgrey\]\w\[$darkgrey\] \[$blue\]]\\[$cyan\]\$ \[$nc\]"
+fi
+
+export LD_PRELOAD=""
+export EDITOR="vim"
+
+# alias
+alias ls="ls --color"
+alias vi="vim"
+alias shred="shred -zf"
+#alias python="python2"
+alias wget="wget -U 'noleak'"
+alias curl="curl --user-agent 'noleak'"
+
+# source files
+[ -r /usr/share/bash-completion/completions ] &&
+  . /usr/share/bash-completion/completions/*
+
+
+# Added by Antigravity CLI installer
+export PATH="__HOME__/.local/bin:$PATH"
+
+# --- Anime / Catppuccin Mocha Terminal Rice & Antigravity Integration ---
+if command -v eza >/dev/null 2>&1; then
+  alias ls='eza --icons --group-directories-first'
+  alias ll='eza -la --icons --group-directories-first --git'
+  alias la='eza -a --icons --group-directories-first'
+  alias lt='eza --tree --level=2 --icons'
+fi
+alias ask='agy -p'
+
+ff() {
+  if [[ -n "${KITTY_WINDOW_ID:-}" ]] || [[ "${TERM:-}" == *kitty* ]]; then
+    fastfetch "$@"
+  else
+    fastfetch --logo-type file-raw --logo "$HOME/.config/fastfetch/anime-logo.txt" "$@"
+  fi
+}
+alias neofetch='ff'
+
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init bash)"
+fi
+
+if [[ $- == *i* ]] && [[ -t 1 ]] && [[ -z "${ANTIGRAVITY_SOURCE_METADATA:-}" ]] && command -v fastfetch >/dev/null 2>&1; then
+  ff
+fi

@@ -1,0 +1,40 @@
+Category,Keybind,Action,Target
+Cheatsheet,Super + /  (or Super + ?),Toggle Keybinds Cheatsheet,__HOME__/bin/keybinds-cheatsheet
+Applications,Super + Return,Open Terminal (Kitty - Maximized),__HOME__/.local/bin/kitty --start-as=maximized
+Applications,Super + Shift + Return,Open Admin Terminal (prompts sudo -v),__HOME__/.local/bin/kitty --start-as=maximized __HOME__/bin/kitty-admin
+Applications,Super + C,Open Antigravity,__HOME__/.local/opt/Antigravity/antigravity
+Applications,Ctrl + Shift + A (in Kitty),Open Antigravity CLI (agy) Tab,kitty: launch agy tab
+Applications,Ctrl + Shift + O (in Kitty),Open Antigravity CLI (agy) Split,kitty: launch agy vsplit
+Applications,Ctrl + Shift + E (in Kitty),Open Antigravity App,kitty: antigravity
+Applications,Super + B,Open Default Browser (Ladybird),exo-open --launch WebBrowser
+Applications,Super + E,Open File Manager (Thunar),thunar
+Applications,Super + R,Spotlight App & File Search (macOS style),__HOME__/bin/spotlight-search
+Window Mgmt,Super + Q,Close Active Window (killactive),xfwm4: close_window_key
+Window Mgmt,Super + F,Toggle Fullscreen,xfwm4: fullscreen_key
+Window Mgmt,Super + V,Toggle Maximize / Restore,xfwm4: maximize_window_key
+Window Mgmt,Super + P,Pin / Sticky Window on All Workspaces,xfwm4: stick_window_key
+Window Mgmt,Super + T,Toggle Always on Top,xfwm4: above_key
+Window Mgmt,Super + H,Minimize / Hide Window,xfwm4: hide_window_key
+Window Mgmt,Super + D,Show Desktop,xfwm4: show_desktop_key
+Window Mgmt,Super + Tab,Cycle Open Windows,xfwm4: cycle_windows_key
+Tiling,Super + Left,Tile Window Left Half,xfwm4: tile_left_key
+Tiling,Super + Right,Tile Window Right Half,xfwm4: tile_right_key
+Tiling,Super + Up,Tile Window Top Half,xfwm4: tile_up_key
+Tiling,Super + Down,Tile Window Bottom Half,xfwm4: tile_down_key
+Tiling,Super + Shift + Left,Tile Top-Left Quarter,xfwm4: tile_up_left_key
+Tiling,Super + Shift + Right,Tile Top-Right Quarter,xfwm4: tile_up_right_key
+Tiling,Super + Ctrl + Left,Tile Bottom-Left Quarter,xfwm4: tile_down_left_key
+Tiling,Super + Ctrl + Right,Tile Bottom-Right Quarter,xfwm4: tile_down_right_key
+Workspaces,Super + 1 .. 4,Switch to Workspace 1–4,xfwm4: workspace_1..4_key
+Workspaces,Super + Shift + 1 .. 4,Move Active Window to Workspace 1–4,xfwm4: move_window_workspace_1..4_key
+Workspaces,Super + [,Previous Workspace,xfwm4: left_workspace_key
+Workspaces,Super + ],Next Workspace,xfwm4: right_workspace_key
+Workspaces,Super + Shift + [,Move Window to Previous Workspace,xfwm4: move_window_left_workspace_key
+Workspaces,Super + Shift + ],Move Window to Next Workspace,xfwm4: move_window_right_workspace_key
+System & Media,Super + L,Lock Screen (Goddess Hana LightDM),dm-tool lock
+System & Media,Super + M,Logout / Session Menu (exit),xfce4-session-logout
+System & Media,Super + Shift + S,Region Screenshot,xfce4-screenshooter -r
+System & Media,Print,Fullscreen Screenshot,xfce4-screenshooter -fd 1
+System & Media,Shift + Print,Active Window Screenshot,xfce4-screenshooter -wd 1
+System & Media,Super + Shift + M,Open Task Manager,xfce4-taskmanager
+System & Media,Super + Shift + X,Force Kill Window (xkill),xkill

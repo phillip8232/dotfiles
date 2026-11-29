@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Spotlight Search
+Comment=Search apps, files, folders, math, and web (macOS Spotlight style)
+Exec=__HOME__/bin/spotlight-search
+Icon=system-search
+Terminal=false
+Type=Application
+Categories=Utility;
+Keywords=search;spotlight;finder;launcher;files;apps;
