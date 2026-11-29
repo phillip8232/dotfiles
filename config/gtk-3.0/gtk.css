@@ -243,6 +243,115 @@ TerminalScreen {
     font-weight: 600;
 }
 
+/* --- Riced Thunar File Manager (Solid Obsidian & Halo White) --- */
+.thunar window,
+.thunar .standard-view,
+.thunar .standard-view .view,
+.thunar scrolledwindow,
+.thunar iconview,
+.thunar treeview.view {
+    background-color: #0d0d10;
+    color: #e4e4e7;
+    border: none;
+}
+
+.thunar toolbar,
+.thunar .primary-toolbar {
+    background-color: #111114;
+    border-bottom: 1px solid #222228;
+    padding: 4px 8px;
+}
+
+.thunar toolbar button {
+    background-color: transparent;
+    border: none;
+    border-radius: 0px;
+    color: #a1a1aa;
+    padding: 4px 8px;
+}
+
+.thunar toolbar button:hover {
+    background-color: #222228;
+    color: #ffffff;
+}
+
+.thunar .path-bar button,
+.thunar toolbar .path-bar button {
+    background-color: #18181d;
+    border: none;
+    border-radius: 0px;
+    color: #a1a1aa;
+    padding: 4px 10px;
+    margin: 0px 1px;
+}
+
+.thunar .path-bar button:hover,
+.thunar toolbar .path-bar button:hover {
+    background-color: #27272e;
+    color: #f4f4f5;
+}
+
+.thunar .path-bar button:checked,
+.thunar toolbar .path-bar button:checked,
+.thunar .path-bar button:checked label,
+.thunar toolbar .path-bar button:checked label {
+    background-color: #2c2c34;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.thunar .sidebar,
+.thunar .sidebar .view,
+.thunar .shortcuts-pane,
+.thunar .shortcuts-pane .view {
+    background-color: #121215;
+    color: #d4d4d8;
+    border-right: 1px solid #222228;
+    padding: 4px 2px;
+}
+
+.thunar .sidebar row:selected,
+.thunar .sidebar .view:selected,
+.thunar .shortcuts-pane .view:selected {
+    background-color: #27272e;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.thunar .standard-view .view:selected,
+.thunar iconview:selected,
+.thunar treeview.view:selected {
+    background-color: #27272e;
+    color: #ffffff;
+}
+
+.thunar notebook header {
+    background-color: #111114;
+    border-bottom: 1px solid #222228;
+}
+
+.thunar notebook tab {
+    background-color: #16161a;
+    color: #a1a1aa;
+    border: none;
+    border-radius: 0px;
+    padding: 4px 12px;
+}
+
+.thunar notebook tab:checked {
+    background-color: #222228;
+    color: #ffffff;
+    border-bottom: 2px solid #f4f4f5;
+}
+
+.thunar statusbar {
+    background-color: #111114;
+    border-top: 1px solid #222228;
+    color: #71717a;
+    font-size: 9pt;
+    padding: 2px 8px;
+}
+
 /* --- Solid Lock Screen Dialog (xfce4-screensaver) --- */
 #lock-dialog,
 .xfce4-screensaver-dialog,

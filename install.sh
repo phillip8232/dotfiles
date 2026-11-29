@@ -259,7 +259,19 @@ if command -v xfconf-query >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
   xfconf-query -c xfce4-desktop -p /desktop-icons/file-icons/show-trash -n -t bool -s false
   xfconf-query -c xfce4-desktop -p /desktop-icons/file-icons/show-removable -n -t bool -s false
 
-  # Notifications & Lock screen
+  # Notifications, Thunar & Lock screen
+  xfconf-query -c thunar -p /last-menubar-visible -n -t bool -s false
+  xfconf-query -c thunar -p /last-location-bar -n -t string -s "ThunarLocationButtons"
+  xfconf-query -c thunar -p /last-statusbar-visible -n -t bool -s true
+  xfconf-query -c thunar -p /last-side-pane -n -t string -s "ThunarShortcutsPane"
+  xfconf-query -c thunar -p /last-separator-position -n -t int -s 185
+  xfconf-query -c thunar -p /last-icon-view-zoom-level -n -t string -s "THUNAR_ZOOM_LEVEL_100_PERCENT"
+  xfconf-query -c thunar -p /misc-middle-click-in-tab -n -t bool -s true
+  xfconf-query -c thunar -p /misc-open-new-window-as-tab -n -t bool -s true
+  xfconf-query -c thunar -p /misc-full-path-in-tab-title -n -t bool -s false
+  xfconf-query -c thunar -p /misc-show-delete-action -n -t bool -s true
+  xfconf-query -c thunar -p /misc-date-style -n -t string -s "THUNAR_DATE_STYLE_SHORT"
+
   xfconf-query -c xfce4-notifyd -p /initial-opacity -n -t double -s 1.0
   xfconf-query -c xfce4-notifyd -p /expire-timeout -n -t int -s 5
   xfconf-query -c xfce4-notifyd -p /notify-location -n -t uint -s 2

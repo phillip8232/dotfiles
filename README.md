@@ -15,6 +15,9 @@
 ### Terminal (`Super + Enter`)
 ![Terminal](screenshots/terminal.png)
 
+### File Manager (`Super + E`)
+![File Manager](screenshots/files.png)
+
 <table>
   <tr>
     <td align="center"><b>Spotlight Search (<code>Super + R</code>)</b></td>

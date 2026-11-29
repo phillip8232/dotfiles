@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Catppuccin Mocha GTK3 Keybinds Cheatsheet / Spreadsheet Viewer."""
+"""Minimal Borderless No-Title Keybinds Cheatsheet (Obsidian & Halo White)."""
 
 import csv
 import os
@@ -17,63 +17,50 @@ CSS = b"""
 window#cheatsheet-win {
     background-color: #111114;
     color: #e4e4e7;
-    border: 2px solid #e4e4e7;
-    border-radius: 12px;
+    border: 1px solid #e4e4e7;
+    border-radius: 0px;
     font-family: "Inter", sans-serif;
 }
-#header-title {
-    color: #ffffff;
-    font-size: 16pt;
-    font-weight: 700;
-}
-#header-sub {
-    color: #a1a1aa;
-    font-size: 9.5pt;
-}
 entry#search-entry {
-    background-color: #1c1c21;
-    color: #f4f4f5;
-    border: 1px solid #3f3f46;
-    border-radius: 8px;
-    padding: 7px 12px;
+    background-color: #18181d;
+    color: #ffffff;
+    border: 1px solid #2e2e36;
+    border-radius: 0px;
+    padding: 8px 12px;
     font-size: 10.5pt;
+    caret-color: #ffffff;
 }
 entry#search-entry:focus {
     border-color: #e4e4e7;
 }
 treeview {
-    background-color: #141418;
+    background-color: #111114;
     color: #e4e4e7;
-    font-size: 10pt;
+    font-size: 9.8pt;
 }
 treeview:selected {
     background-color: #27272e;
     color: #ffffff;
 }
 treeview header button {
-    background-color: #1c1c21;
-    color: #f4f4f5;
-    font-weight: 700;
+    background-color: #18181d;
+    color: #a1a1aa;
+    font-weight: 600;
     border: none;
-    border-bottom: 1px solid #3f3f46;
-    padding: 8px 10px;
+    border-bottom: 1px solid #27272e;
+    padding: 6px 10px;
 }
 scrolledwindow {
-    border: 1px solid #2e2e36;
-    border-radius: 8px;
-}
-#footer-label {
-    color: #71717a;
-    font-size: 9pt;
+    border: none;
 }
 """
 
 CATEGORY_COLORS = {
     "Cheatsheet": "#ffffff",
-    "Applications": "#e4e4e7",
-    "Window Mgmt": "#d4d4d8",
-    "Tiling": "#e4e4e7",
-    "Workspaces": "#d4d4d8",
+    "Applications": "#d4d4d8",
+    "Window Mgmt": "#a1a1aa",
+    "Tiling": "#d4d4d8",
+    "Workspaces": "#a1a1aa",
     "System & Media": "#a1a1aa",
 }
 
@@ -109,11 +96,16 @@ def cleanup_pid(*_args):
 
 class KeybindsWindow(Gtk.Window):
     def __init__(self):
-        super().__init__(title="Hyprland-Style Keybinds Cheatsheet")
+        super().__init__(type=Gtk.WindowType.TOPLEVEL)
         self.set_name("cheatsheet-win")
-        self.set_default_size(900, 580)
+        self.set_decorated(False)
+        self.set_resizable(False)
+        self.set_keep_above(True)
+        self.set_skip_taskbar_hint(True)
+        self.set_skip_pager_hint(True)
+        self.set_default_size(700, 460)
         self.set_position(Gtk.WindowPosition.CENTER)
-        self.set_border_width(18)
+        self.set_border_width(12)
 
         provider = Gtk.CssProvider()
         provider.load_from_data(CSS)
@@ -123,93 +115,56 @@ class KeybindsWindow(Gtk.Window):
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
         )
 
-        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.add(root)
 
-        # Header
-        header_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        title = Gtk.Label(label="✦  Hyprland-Style XFCE Keybinds")
-        title.set_name("header-title")
-        title.set_halign(Gtk.Align.START)
-        sub = Gtk.Label(
-            label="Main Mod = Super (Windows key)  •  Press Esc to close  •  CSV: ~/Documents/hyprland-keybinds.csv"
-        )
-        sub.set_name("header-sub")
-        sub.set_halign(Gtk.Align.START)
-        header_box.pack_start(title, False, False, 0)
-        header_box.pack_start(sub, False, False, 0)
-        root.pack_start(header_box, False, False, 0)
-
-        # Search bar
         self.search_entry = Gtk.SearchEntry()
         self.search_entry.set_name("search-entry")
-        self.search_entry.set_placeholder_text(
-            "Filter keybinds by key, action, or category (e.g. workspace, tile, browser)..."
-        )
+        self.search_entry.set_placeholder_text("Filter keybinds...")
         self.search_entry.connect("search-changed", self.on_search_changed)
         root.pack_start(self.search_entry, False, False, 0)
 
-        # Store: Category, Keybind, Action, Target, CategoryColor
-        self.store = Gtk.ListStore(str, str, str, str, str)
+        # Store: Category, Keybind, Action, CategoryColor
+        self.store = Gtk.ListStore(str, str, str, str)
         self.load_csv()
 
         self.filter_model = self.store.filter_new()
         self.filter_model.set_visible_func(self.filter_func)
 
         self.tree = Gtk.TreeView(model=self.filter_model)
+        self.tree.set_headers_visible(False)
         self.tree.set_grid_lines(Gtk.TreeViewGridLines.HORIZONTAL)
         self.tree.set_enable_search(False)
 
-        # Column 1: Category
-        cat_renderer = Gtk.CellRendererText(weight=Pango.Weight.BOLD, xpad=10, ypad=7)
-        cat_col = Gtk.TreeViewColumn("Category", cat_renderer, text=0, foreground=4)
-        cat_col.set_min_width(135)
+        cat_renderer = Gtk.CellRendererText(weight=Pango.Weight.SEMIBOLD, xpad=8, ypad=6, scale=0.9)
+        cat_col = Gtk.TreeViewColumn("", cat_renderer, text=0, foreground=3)
+        cat_col.set_min_width(115)
         self.tree.append_column(cat_col)
 
-        # Column 2: Keybind
         key_renderer = Gtk.CellRendererText(
             family="JetBrainsMono Nerd Font",
             weight=Pango.Weight.BOLD,
             foreground="#ffffff",
-            xpad=10,
-            ypad=7,
+            xpad=8,
+            ypad=6,
         )
-        key_col = Gtk.TreeViewColumn("Keybind", key_renderer, text=1)
+        key_col = Gtk.TreeViewColumn("", key_renderer, text=1)
         key_col.set_min_width(220)
         self.tree.append_column(key_col)
 
-        # Column 3: Action
-        act_renderer = Gtk.CellRendererText(foreground="#cdd6f4", xpad=10, ypad=7)
-        act_col = Gtk.TreeViewColumn("Action", act_renderer, text=2)
+        act_renderer = Gtk.CellRendererText(foreground="#d4d4d8", xpad=8, ypad=6)
+        act_col = Gtk.TreeViewColumn("", act_renderer, text=2)
         act_col.set_expand(True)
         self.tree.append_column(act_col)
 
-        # Column 4: Target / Command
-        cmd_renderer = Gtk.CellRendererText(
-            family="JetBrainsMono Nerd Font",
-            foreground="#9399b2",
-            xpad=10,
-            ypad=7,
-            scale=0.9,
-        )
-        cmd_col = Gtk.TreeViewColumn("Command / Target", cmd_renderer, text=3)
-        cmd_col.set_min_width(230)
-        self.tree.append_column(cmd_col)
-
         scroll = Gtk.ScrolledWindow()
-        scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         scroll.add(self.tree)
         root.pack_start(scroll, True, True, 0)
 
-        footer = Gtk.Label(
-            label="Tip: Press Super + / anytime to toggle this spreadsheet  •  Edit ~/Documents/hyprland-keybinds.csv to customize notes"
-        )
-        footer.set_name("footer-label")
-        footer.set_halign(Gtk.Align.START)
-        root.pack_start(footer, False, False, 0)
-
         self.connect("destroy", cleanup_pid)
         self.connect("key-press-event", self.on_key_press)
+        self.connect("focus-out-event", lambda *_: cleanup_pid())
         self.search_entry.grab_focus()
 
     def load_csv(self):
@@ -219,13 +174,12 @@ class KeybindsWindow(Gtk.Window):
             reader = csv.DictReader(f)
             for row in reader:
                 cat = row.get("Category", "").strip()
-                color = CATEGORY_COLORS.get(cat, "#cdd6f4")
+                color = CATEGORY_COLORS.get(cat, "#d4d4d8")
                 self.store.append(
                     [
                         cat,
                         row.get("Keybind", "").strip(),
                         row.get("Action", "").strip(),
-                        row.get("Target", "").strip(),
                         color,
                     ]
                 )
@@ -234,7 +188,7 @@ class KeybindsWindow(Gtk.Window):
         query = self.search_entry.get_text().strip().lower()
         if not query:
             return True
-        haystack = " ".join(model[tree_iter][i].lower() for i in range(4))
+        haystack = " ".join(model[tree_iter][i].lower() for i in range(3))
         return all(tok in haystack for tok in query.split())
 
     def on_search_changed(self, _entry):
@@ -252,4 +206,5 @@ if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *_: cleanup_pid())
     win = KeybindsWindow()
     win.show_all()
+    win.present()
     Gtk.main()
