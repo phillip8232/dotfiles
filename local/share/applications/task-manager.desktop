@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Task Manager (btop)
+Comment=Obsidian monochrome system monitor & process manager
+Exec=__HOME__/.local/bin/kitty --start-as=maximized --title="Task Manager" __HOME__/.local/bin/btop
+Icon=utilities-system-monitor
+Terminal=false
+Type=Application
+Categories=System;Monitor;
+Keywords=task;manager;monitor;cpu;ram;memory;processes;btop;htop;

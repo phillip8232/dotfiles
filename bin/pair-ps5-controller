@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Interactive PS5 DualSense Controller Bluetooth Pairing Helper
+set -euo pipefail
+
+echo ""
+echo "  ✦ PS5 DualSense Bluetooth Pairing"
+echo ""
+
+if ! systemctl is-active --quiet bluetooth; then
+  echo "  Bluetooth service is currently disabled/stopped."
+  echo "  Starting & enabling bluetooth.service (requires sudo)..."
+  sudo systemctl enable --now bluetooth
+  sleep 1
+fi
+
+echo "  1. On your PS5 DualSense controller, hold the [Create] button"
+echo "     (top-left of touchpad) + [PS] button together for ~3 seconds"
+echo "     until the light bar flashes blue rapidly."
+echo ""
+echo "  Scanning for DualSense controller (up to 25 seconds)..."
+
+bluetoothctl power on >/dev/null 2>&1 || true
+bluetoothctl agent on >/dev/null 2>&1 || true
+bluetoothctl default-agent >/dev/null 2>&1 || true
+
+# Scan in background and poll for DualSense / Wireless Controller
+bluetoothctl --timeout 25 scan on >/tmp/ps5_bt_scan.log 2>&1 &
+SCAN_PID=$!
+
+MAC=""
+for _ in $(seq 1 25); do
+  MAC=$(bluetoothctl devices | grep -iE 'DualSense|Wireless Controller' | head -n 1 | awk '{print $2}' || true)
+  if [[ -n "$MAC" ]]; then
+    break
+  fi
+  sleep 1
+done
+kill $SCAN_PID 2>/dev/null || true
+rm -f /tmp/ps5_bt_scan.log
+
+if [[ -z "$MAC" ]]; then
+  echo ""
+  echo "  ! No DualSense controller found."
+  echo "    Make sure the light bar is blinking blue rapidly, or open 'blueman-manager'."
+  exit 1
+fi
+
+echo "  ✓ Found PS5 Controller: $MAC"
+echo "  Pairing, trusting, and connecting..."
+bluetoothctl pair "$MAC" || true
+bluetoothctl trust "$MAC"
+bluetoothctl connect "$MAC"
+echo ""
+echo "  ✓ DualSense controller paired & connected! It is ready for Moonlight and Steam."
