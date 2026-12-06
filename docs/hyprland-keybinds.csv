@@ -6,7 +6,7 @@ Applications,Super + C,Open Antigravity,__HOME__/.local/opt/Antigravity/antigrav
 Applications,Ctrl + Shift + A (in Kitty),Open Antigravity CLI (agy) Tab,kitty: launch agy tab
 Applications,Ctrl + Shift + O (in Kitty),Open Antigravity CLI (agy) Split,kitty: launch agy vsplit
 Applications,Ctrl + Shift + E (in Kitty),Open Antigravity App,kitty: antigravity
-Applications,Super + B,Open Default Browser (Ladybird),exo-open --launch WebBrowser
+Applications,Super + B,Open Default Browser (LibreWolf),exo-open --launch WebBrowser
 Applications,Super + E,Open File Manager (Thunar),thunar
 Applications,Super + R,Spotlight App & File Search (macOS style),__HOME__/bin/spotlight-search
 Window Mgmt,Super + Q,Close Active Window (killactive),xfwm4: close_window_key

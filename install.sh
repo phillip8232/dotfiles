@@ -162,10 +162,10 @@ if ! command -v agy >/dev/null 2>&1 && [[ ! -x "$HOME_DIR/.local/bin/agy" ]]; th
   [[ -x "$HOME_DIR/.local/bin/agy" ]] && ln -sf "$HOME_DIR/.local/bin/agy" "$HOME_DIR/bin/agy"
 fi
 
-echo "[4/8] Installing Flatpak apps (Ladybird, Moonlight, Steam)..."
+echo "[4/8] Installing Flatpak apps (LibreWolf, Moonlight, Steam)..."
 if command -v flatpak >/dev/null 2>&1; then
   flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-  flatpak install --user -y --noninteractive https://flatpak.ladybird.org/ladybird.flatpakref || true
+  flatpak install --user -y --noninteractive flathub io.gitlab.librewolf-community || true
   flatpak install --user -y --noninteractive flathub com.moonlight_stream.Moonlight || true
   flatpak install --user -y --noninteractive flathub com.valvesoftware.Steam || true
   flatpak override --user \
@@ -175,7 +175,7 @@ if command -v flatpak >/dev/null 2>&1; then
     --filesystem=~/.local/share/icons:ro \
     --env=GTK_THEME=Obsidian-Mono
 else
-  echo "  ! flatpak not installed; skipping Ladybird, Moonlight, and Steam."
+  echo "  ! flatpak not installed; skipping LibreWolf, Moonlight, and Steam."
 fi
 
 echo "[5/8] Restoring dotfiles, custom scripts, desktop entries & helpers..."
@@ -209,7 +209,7 @@ render_template "$REPO_DIR/docs/hyprland-keybinds.csv" "$HOME_DIR/Documents/hypr
 render_template "$REPO_DIR/shell/bashrc" "$HOME_DIR/.bashrc"
 render_template "$REPO_DIR/shell/zshrc" "$HOME_DIR/.zshrc"
 
-for script in spotlight-search keybinds-cheatsheet kitty-admin connectivity-center pair-ps5-controller toggle-theme apply-boot-and-login-rice.sh ladybird moonlight steam; do
+for script in spotlight-search keybinds-cheatsheet kitty-admin connectivity-center pair-ps5-controller toggle-theme apply-boot-and-login-rice.sh librewolf moonlight steam; do
   render_template "$REPO_DIR/bin/$script" "$HOME_DIR/bin/$script"
   chmod +x "$HOME_DIR/bin/$script"
 done
@@ -223,11 +223,11 @@ for d in spotlight-search.desktop keybinds-cheatsheet.desktop kitty.desktop anti
   render_template "$REPO_DIR/local/share/applications/$d" "$HOME_DIR/.local/share/applications/$d"
 done
 render_template "$REPO_DIR/local/share/xfce4/helpers/kitty.desktop" "$HOME_DIR/.local/share/xfce4/helpers/kitty.desktop"
-cp "$REPO_DIR/local/share/xfce4/helpers/ladybird.desktop" "$HOME_DIR/.local/share/xfce4/helpers/ladybird.desktop"
-ln -sf "$HOME_DIR/.local/share/xfce4/helpers/ladybird.desktop" "$HOME_DIR/.local/share/xfce4/helpers/org.ladybird.Ladybird.desktop"
+cp "$REPO_DIR/local/share/xfce4/helpers/librewolf.desktop" "$HOME_DIR/.local/share/xfce4/helpers/librewolf.desktop"
+ln -sf "$HOME_DIR/.local/share/xfce4/helpers/librewolf.desktop" "$HOME_DIR/.local/share/xfce4/helpers/io.gitlab.librewolf-community.desktop"
 update-desktop-database "$HOME_DIR/.local/share/applications" 2>/dev/null || true
 
-echo "[6/8] Applying dark mode, Ladybird default browser, and XFCE appearance..."
+echo "[6/8] Applying dark mode, LibreWolf default browser, and XFCE appearance..."
 if command -v gsettings >/dev/null 2>&1; then
   gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' || true
   gsettings set org.gnome.desktop.interface gtk-theme 'Obsidian-Mono' || true
@@ -237,9 +237,9 @@ if command -v gsettings >/dev/null 2>&1; then
   gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 10' || true
 fi
 
-if command -v xdg-settings >/dev/null 2>&1 && [[ -e "$HOME_DIR/.local/share/flatpak/exports/share/applications/org.ladybird.Ladybird.desktop" ]]; then
-  xdg-settings set default-web-browser org.ladybird.Ladybird.desktop || true
-  xdg-mime default org.ladybird.Ladybird.desktop x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml || true
+if command -v xdg-settings >/dev/null 2>&1 && [[ -e "$HOME_DIR/.local/share/flatpak/exports/share/applications/io.gitlab.librewolf-community.desktop" ]]; then
+  xdg-settings set default-web-browser io.gitlab.librewolf-community.desktop || true
+  xdg-mime default io.gitlab.librewolf-community.desktop x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml || true
 fi
 
 if command -v xfconf-query >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
@@ -335,7 +335,7 @@ if command -v xfconf-query >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
 
   # Dock launchers
   for id in 20 21 22 23 24 25 26; do mkdir -p "$HOME_DIR/.config/xfce4/panel/launcher-$id"; done
-  [[ -e "$HOME_DIR/.local/share/flatpak/exports/share/applications/org.ladybird.Ladybird.desktop" ]] && cp -L "$HOME_DIR/.local/share/flatpak/exports/share/applications/org.ladybird.Ladybird.desktop" "$HOME_DIR/.config/xfce4/panel/launcher-20/ladybird.desktop"
+  [[ -e "$HOME_DIR/.local/share/flatpak/exports/share/applications/io.gitlab.librewolf-community.desktop" ]] && cp -L "$HOME_DIR/.local/share/flatpak/exports/share/applications/io.gitlab.librewolf-community.desktop" "$HOME_DIR/.config/xfce4/panel/launcher-20/librewolf.desktop"
   cp "$HOME_DIR/.local/share/applications/kitty.desktop" "$HOME_DIR/.config/xfce4/panel/launcher-21/kitty.desktop"
   cp /usr/share/applications/thunar.desktop "$HOME_DIR/.config/xfce4/panel/launcher-22/thunar.desktop" 2>/dev/null || true
   cp /usr/share/applications/xfce-settings-manager.desktop "$HOME_DIR/.config/xfce4/panel/launcher-23/settings.desktop" 2>/dev/null || true
@@ -354,7 +354,7 @@ if command -v xfconf-query >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
   xfconf-query -c xfce4-panel -p /panels/panel-2/enable-struts -n -t bool -s false
   xfconf-query -c xfce4-panel -p /panels/panel-2/plugin-ids -n -a -t int -s 20 -t int -s 24 -t int -s 25 -t int -s 26 -t int -s 21 -t int -s 22 -t int -s 23
   xfconf-query -c xfce4-panel -p /plugins/plugin-20 -n -t string -s "launcher"
-  xfconf-query -c xfce4-panel -p /plugins/plugin-20/items -n -a -t string -s "ladybird.desktop"
+  xfconf-query -c xfce4-panel -p /plugins/plugin-20/items -n -a -t string -s "librewolf.desktop"
   xfconf-query -c xfce4-panel -p /plugins/plugin-21 -n -t string -s "launcher"
   xfconf-query -c xfce4-panel -p /plugins/plugin-21/items -n -a -t string -s "kitty.desktop"
   xfconf-query -c xfce4-panel -p /plugins/plugin-22 -n -t string -s "launcher"

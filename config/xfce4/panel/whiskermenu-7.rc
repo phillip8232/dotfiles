@@ -1,5 +1,5 @@
-favorites=com.valvesoftware.Steam.desktop,com.moonlight_stream.Moonlight.desktop,antigravity.desktop,org.ladybird.Ladybird.desktop,kitty.desktop,xfce4-file-manager.desktop
-recent=org.ladybird.Ladybird.desktop,nm-connection-editor.desktop,xfce-settings-manager.desktop,xfce4-settings-editor.desktop,kitty.desktop,xfce4-file-manager.desktop
+favorites=com.valvesoftware.Steam.desktop,com.moonlight_stream.Moonlight.desktop,antigravity.desktop,io.gitlab.librewolf-community.desktop,kitty.desktop,xfce4-file-manager.desktop
+recent=ba-bully.desktop,io.gitlab.librewolf-community.desktop,nm-connection-editor.desktop,xfce-settings-manager.desktop,xfce4-settings-editor.desktop,kitty.desktop,xfce4-file-manager.desktop
 button-title=✦ Apps
 button-icon=view-app-grid-symbolic
 button-single-row=true

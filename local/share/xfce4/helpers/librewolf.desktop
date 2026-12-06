@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Icon=io.gitlab.librewolf-community
+Type=X-XFCE-Helper
+Name=LibreWolf
+StartupNotify=true
+X-XFCE-Binaries=flatpak;librewolf;
+X-XFCE-Category=WebBrowser
+X-XFCE-Commands=/usr/bin/flatpak run io.gitlab.librewolf-community;
+X-XFCE-CommandsWithParameter=/usr/bin/flatpak run io.gitlab.librewolf-community %s;

@@ -5,7 +5,7 @@
 ![XFCE](https://img.shields.io/badge/DE-XFCE_4.18-111114?style=flat-square&logo=xfce&logoColor=f4f4f5)
 ![Theme](https://img.shields.io/badge/Theme-Obsidian--Mono_(2.2KB)-111114?style=flat-square&logoColor=f4f4f5)
 ![Terminal](https://img.shields.io/badge/Terminal-Kitty_+_Starship_+_Fastfetch-111114?style=flat-square&logoColor=f4f4f5)
-![Browser](https://img.shields.io/badge/Browser-Ladybird-111114?style=flat-square&logoColor=f4f4f5)
+![Browser](https://img.shields.io/badge/Browser-LibreWolf-111114?style=flat-square&logoColor=f4f4f5)
 
 <br>
 
@@ -65,7 +65,7 @@ sudo ~/bin/apply-boot-and-login-rice.sh
 | `Super + /` | Keybinds Cheatsheet |
 | `Super + Enter` | Maximized Kitty Terminal |
 | `Super + Shift + Enter` | Admin Kitty Terminal (`sudo -v`) |
-| `Super + B` | Ladybird Browser |
+| `Super + B` | LibreWolf Browser |
 | `Super + E` | Thunar File Manager |
 | `Super + C` | Antigravity |
 | `Super + Q` | Close Window |

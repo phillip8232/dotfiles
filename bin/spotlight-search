@@ -494,7 +494,7 @@ class SpotlightWindow(Gtk.Window):
         if not q:
             # Show popular / favorite apps upfront when empty
             preferred = [
-                "Ladybird",
+                "LibreWolf",
                 "Antigravity",
                 "Kitty Terminal",
                 "Moonlight",
@@ -554,7 +554,7 @@ class SpotlightWindow(Gtk.Window):
                         {
                             "kind": "web",
                             "title": f"Search Web: {term}",
-                            "subtitle": "Open search in default browser (Ladybird)",
+                            "subtitle": "Open DuckDuckGo search in LibreWolf",
                             "query": term,
                         },
                     )
@@ -580,7 +580,7 @@ class SpotlightWindow(Gtk.Window):
                         {
                             "kind": "web",
                             "title": f"Search Web for \"{q}\"",
-                            "subtitle": "Open DuckDuckGo search in Ladybird",
+                            "subtitle": "Open DuckDuckGo search in LibreWolf",
                             "query": q,
                         },
                     )
