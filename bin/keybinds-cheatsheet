@@ -13,7 +13,52 @@ from gi.repository import Gtk, Gdk, Pango
 CSV_PATH = os.path.expanduser("~/Documents/hyprland-keybinds.csv")
 PID_FILE = "/tmp/hyprland-keybinds-cheatsheet.pid"
 
-CSS = b"""
+def is_light_mode():
+    try:
+        with open(os.path.expanduser("~/.config/obsidian-theme-mode"), "r", encoding="utf-8") as f:
+            return f.read().strip() == "light"
+    except OSError:
+        return False
+
+
+LIGHT_MODE = is_light_mode()
+
+CSS = (
+    b"""
+window#cheatsheet-win {
+    background-color: #f4f4f5;
+    color: #18181b;
+    border: 1px solid #18181b;
+    border-radius: 0px;
+    font-family: "Inter", sans-serif;
+}
+entry#search-entry {
+    background-color: #fafafa;
+    color: #111114;
+    border: 1px solid #d4d4d8;
+    border-radius: 0px;
+    padding: 8px 12px;
+    font-size: 10.5pt;
+    caret-color: #111114;
+}
+entry#search-entry:focus {
+    border-color: #18181b;
+}
+treeview {
+    background-color: #f4f4f5;
+    color: #18181b;
+    font-size: 9.8pt;
+}
+treeview:selected {
+    background-color: #dcdce2;
+    color: #111114;
+}
+scrolledwindow {
+    border: none;
+}
+"""
+    if LIGHT_MODE
+    else b"""
 window#cheatsheet-win {
     background-color: #111114;
     color: #e4e4e7;
@@ -42,27 +87,33 @@ treeview:selected {
     background-color: #27272e;
     color: #ffffff;
 }
-treeview header button {
-    background-color: #18181d;
-    color: #a1a1aa;
-    font-weight: 600;
-    border: none;
-    border-bottom: 1px solid #27272e;
-    padding: 6px 10px;
-}
 scrolledwindow {
     border: none;
 }
 """
+)
 
-CATEGORY_COLORS = {
-    "Cheatsheet": "#ffffff",
-    "Applications": "#d4d4d8",
-    "Window Mgmt": "#a1a1aa",
-    "Tiling": "#d4d4d8",
-    "Workspaces": "#a1a1aa",
-    "System & Media": "#a1a1aa",
-}
+CATEGORY_COLORS = (
+    {
+        "Cheatsheet": "#111114",
+        "Applications": "#27272a",
+        "Window Mgmt": "#52525b",
+        "Tiling": "#27272a",
+        "Workspaces": "#52525b",
+        "System & Media": "#52525b",
+    }
+    if LIGHT_MODE
+    else {
+        "Cheatsheet": "#ffffff",
+        "Applications": "#d4d4d8",
+        "Window Mgmt": "#a1a1aa",
+        "Tiling": "#d4d4d8",
+        "Workspaces": "#a1a1aa",
+        "System & Media": "#a1a1aa",
+    }
+)
+KEY_FG = "#111114" if LIGHT_MODE else "#ffffff"
+ACT_FG = "#27272a" if LIGHT_MODE else "#d4d4d8"
 
 
 def toggle_existing_instance():
@@ -144,7 +195,7 @@ class KeybindsWindow(Gtk.Window):
         key_renderer = Gtk.CellRendererText(
             family="JetBrainsMono Nerd Font",
             weight=Pango.Weight.BOLD,
-            foreground="#ffffff",
+            foreground=KEY_FG,
             xpad=8,
             ypad=6,
         )
@@ -152,7 +203,7 @@ class KeybindsWindow(Gtk.Window):
         key_col.set_min_width(220)
         self.tree.append_column(key_col)
 
-        act_renderer = Gtk.CellRendererText(foreground="#d4d4d8", xpad=8, ypad=6)
+        act_renderer = Gtk.CellRendererText(foreground=ACT_FG, xpad=8, ypad=6)
         act_col = Gtk.TreeViewColumn("", act_renderer, text=2)
         act_col.set_expand(True)
         self.tree.append_column(act_col)

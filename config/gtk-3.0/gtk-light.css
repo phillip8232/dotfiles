@@ -1,0 +1,379 @@
+/* ============================================================
+ * Ivory & Obsidian Light Monochrome XFCE Styling (100% Solid)
+ * Exact light-mode opposite of Obsidian-Mono
+ * ============================================================ */
+
+/* --- Solid Flat Borderless Panels (No Rounding) --- */
+.xfce4-panel {
+    background-color: #f0f0f3;
+    border: none;
+    box-shadow: none;
+    border-radius: 0px;
+    color: #18181b;
+    font-family: "Inter", sans-serif;
+    font-size: 10pt;
+}
+
+.xfce4-panel button,
+.xfce4-panel button:hover,
+.xfce4-panel button:checked,
+.xfce4-panel button:active {
+    border: none;
+    box-shadow: none;
+    border-radius: 0px;
+}
+
+.xfce4-panel button {
+    background-color: transparent;
+    border-radius: 0px;
+    color: #27272a;
+    padding: 2px 6px;
+    margin: 2px 2px;
+    transition: all 140ms ease;
+}
+
+.xfce4-panel button:hover {
+    background-color: #dcdce2;
+    color: #111114;
+}
+
+.xfce4-panel button:checked,
+.xfce4-panel button:active {
+    background-color: #d4d4dc;
+    color: #111114;
+}
+
+/* Whisker Menu Button */
+#whiskermenu-button {
+    background-color: #e4e4e8;
+    border: none;
+    border-radius: 0px;
+    color: #111114;
+    font-weight: 600;
+    padding: 2px 10px;
+    margin: 0px 4px 0px 0px;
+}
+
+#whiskermenu-button:hover,
+#whiskermenu-button:checked {
+    background-color: #111114;
+    border: none;
+    color: #f4f4f5;
+}
+
+/* Workspace Switcher */
+.xfce4-panel widget#pager-4,
+#pager-4 {
+    background-color: #e6e6eb;
+    border: none;
+    border-radius: 0px;
+    margin: 0px 4px;
+    padding: 0px 2px;
+}
+
+#pager-4 button {
+    border: none;
+    border-radius: 0px;
+    min-width: 22px;
+    padding: 0px 6px;
+    margin: 0px 1px;
+    color: #52525b;
+    font-weight: 600;
+}
+
+#pager-4 button:checked {
+    background-color: #111114;
+    color: #f4f4f5;
+}
+
+#pager-4 button:hover {
+    background-color: #d4d4dc;
+    color: #111114;
+}
+
+/* Tasklist Window Buttons (Flat, Borderless) */
+.xfce4-panel .tasklist button {
+    background-color: #e6e6eb;
+    border: none;
+    box-shadow: none;
+    border-radius: 0px;
+    padding: 2px 10px;
+    margin: 0px 2px;
+    color: #52525b;
+}
+
+.xfce4-panel .tasklist button:hover {
+    background-color: #dcdce2;
+    border: none;
+    color: #111114;
+}
+
+.xfce4-panel .tasklist button:checked {
+    background-color: #d4d4dc;
+    border: none;
+    color: #111114;
+    font-weight: 600;
+}
+
+/* Clock */
+#clock-button {
+    background-color: #e6e6eb;
+    border: none;
+    border-radius: 0px;
+    color: #111114;
+    font-weight: 600;
+    padding: 2px 12px;
+    margin: 0px 4px;
+}
+
+#clock-button:hover {
+    background-color: #dcdce2;
+    border: none;
+    color: #111114;
+}
+
+/* Status Tray / Audio / Power / Notifications / Actions */
+#pulseaudio-button,
+#xfce4-power-manager-plugin,
+#xfce4-notification-plugin {
+    background-color: #e6e6eb;
+    border: none;
+    border-radius: 0px;
+    margin: 0px 2px;
+    padding: 2px 6px;
+}
+
+#actions-14 button {
+    background-color: #e6e6eb;
+    border: none;
+    border-radius: 0px;
+    color: #18181b;
+    margin: 0px 0px 0px 2px;
+    padding: 2px 8px;
+}
+
+/* --- Solid Whisker Menu Popup --- */
+#whiskermenu-window {
+    background-color: #f4f4f5;
+    border: 1px solid #d4d4d8;
+    border-radius: 12px;
+    color: #18181b;
+}
+
+#whiskermenu-window entry {
+    background-color: #fafafa;
+    border: 1px solid #d4d4d8;
+    border-radius: 8px;
+    color: #111114;
+    padding: 6px 10px;
+    margin: 4px;
+}
+
+#whiskermenu-window entry:focus {
+    border-color: #18181b;
+}
+
+#whiskermenu-window treeview,
+#whiskermenu-window iconview {
+    background-color: #f4f4f5;
+    color: #18181b;
+    border-radius: 8px;
+}
+
+#whiskermenu-window treeview:selected,
+#whiskermenu-window iconview:selected {
+    background-color: #18181b;
+    color: #ffffff;
+}
+
+#whiskermenu-window button {
+    border-radius: 8px;
+    color: #27272a;
+}
+
+#whiskermenu-window button:hover,
+#whiskermenu-window button:checked {
+    background-color: #dcdce2;
+    color: #111114;
+}
+
+/* --- Solid Notifications (xfce4-notifyd) --- */
+#XfceNotifyWindow {
+    background-color: #f4f4f5;
+    border: 1px solid #a1a1aa;
+    border-radius: 10px;
+    color: #18181b;
+}
+
+#XfceNotifyWindow label#summary {
+    font-weight: 700;
+    color: #111114;
+}
+
+/* --- Terminal Padding & Solid Monochrome Tabs --- */
+VteTerminal,
+TerminalScreen {
+    padding: 14px 18px;
+    -VteTerminal-inner-border: 14px 18px;
+}
+
+/* --- Riced Thunar File Manager (Solid Ivory & Obsidian, Borderless) --- */
+.thunar window,
+.thunar .standard-view,
+.thunar .standard-view .view,
+.thunar scrolledwindow,
+.thunar iconview,
+.thunar treeview.view {
+    background-color: #fafafa;
+    color: #18181b;
+    border: none;
+}
+
+.thunar toolbar,
+.thunar .primary-toolbar {
+    background-color: #f0f0f3;
+    border: none;
+    border-bottom: none;
+    padding: 4px 8px;
+}
+
+.thunar toolbar button {
+    background-color: transparent;
+    border: none;
+    border-radius: 0px;
+    color: #52525b;
+    padding: 4px 8px;
+}
+
+.thunar toolbar button:hover {
+    background-color: #dcdce2;
+    color: #111114;
+}
+
+.thunar .path-bar button,
+.thunar toolbar .path-bar button {
+    background-color: #e6e6eb;
+    border: none;
+    border-radius: 0px;
+    color: #52525b;
+    padding: 4px 10px;
+    margin: 0px 1px;
+}
+
+.thunar .path-bar button:hover,
+.thunar toolbar .path-bar button:hover {
+    background-color: #dcdce2;
+    color: #111114;
+}
+
+.thunar .path-bar button:checked,
+.thunar toolbar .path-bar button:checked,
+.thunar .path-bar button:checked label,
+.thunar toolbar .path-bar button:checked label {
+    background-color: #18181b;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.thunar .sidebar,
+.thunar .sidebar .view,
+.thunar .shortcuts-pane,
+.thunar .shortcuts-pane .view {
+    background-color: #f0f0f3;
+    color: #27272a;
+    border: none;
+    border-right: none;
+    padding: 4px 2px;
+}
+
+.thunar .sidebar row:selected,
+.thunar .sidebar .view:selected,
+.thunar .shortcuts-pane .view:selected {
+    background-color: #18181b;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.thunar .standard-view .view:selected,
+.thunar iconview:selected,
+.thunar treeview.view:selected {
+    background-color: #18181b;
+    color: #ffffff;
+}
+
+.thunar notebook header {
+    background-color: #f0f0f3;
+    border: none;
+    border-bottom: none;
+}
+
+.thunar notebook tab {
+    background-color: #e6e6eb;
+    color: #52525b;
+    border: none;
+    border-radius: 0px;
+    padding: 4px 12px;
+}
+
+.thunar notebook tab:checked {
+    background-color: #dcdce2;
+    color: #111114;
+    border: none;
+}
+
+.thunar statusbar {
+    background-color: #f0f0f3;
+    border: none;
+    border-top: none;
+    color: #71717a;
+    font-size: 9pt;
+    padding: 2px 8px;
+}
+
+.thunar paned separator {
+    background-color: #f0f0f3;
+    min-width: 0px;
+    min-height: 0px;
+}
+
+/* --- Solid Lock Screen Dialog --- */
+#lock-dialog,
+.xfce4-screensaver-dialog,
+window.background.lock-dialog {
+    background-color: #f4f4f5;
+    border: 1px solid #d4d4d8;
+    border-radius: 0px;
+    color: #111114;
+}
+
+#lock-dialog entry {
+    background-color: #fafafa;
+    border: 1px solid #a1a1aa;
+    border-radius: 0px;
+    color: #111114;
+    padding: 8px 12px;
+}
+
+#lock-dialog button {
+    background-color: #e4e4e8;
+    border: 1px solid #d4d4d8;
+    border-radius: 0px;
+    color: #111114;
+    padding: 6px 14px;
+}
+
+#lock-dialog button:hover {
+    background-color: #111114;
+    color: #f4f4f5;
+}
+
+XfdesktopIconView.view {
+    background: transparent;
+    color: #111114;
+    border-radius: 6px;
+}
+
+XfdesktopIconView.view:active {
+    background: #18181b;
+    color: #ffffff;
+}

@@ -49,9 +49,12 @@ if [[ -d "$HOME_DIR/.config/xfce4" ]] && [[ ! -d "$HOME_DIR/.config/xfce4-rice-b
 fi
 
 echo "[2/8] Installing Obsidian-Mono theme, wallpapers, icons, cursors & fonts..."
-rm -rf "$HOME_DIR/.themes/Obsidian-Mono" "$HOME_DIR/.local/share/themes/Obsidian-Mono"
+rm -rf "$HOME_DIR/.themes/Obsidian-Mono" "$HOME_DIR/.local/share/themes/Obsidian-Mono" \
+       "$HOME_DIR/.themes/Ivory-Mono" "$HOME_DIR/.local/share/themes/Ivory-Mono"
 cp -r "$REPO_DIR/themes/Obsidian-Mono" "$HOME_DIR/.themes/Obsidian-Mono"
 cp -r "$REPO_DIR/themes/Obsidian-Mono" "$HOME_DIR/.local/share/themes/Obsidian-Mono"
+cp -r "$REPO_DIR/themes/Ivory-Mono" "$HOME_DIR/.themes/Ivory-Mono"
+cp -r "$REPO_DIR/themes/Ivory-Mono" "$HOME_DIR/.local/share/themes/Ivory-Mono"
 
 ln -sf "$HOME_DIR/.themes/Obsidian-Mono/gtk-4.0/gtk.css" "$HOME_DIR/.config/gtk-4.0/gtk.css"
 ln -sf "$HOME_DIR/.themes/Obsidian-Mono/gtk-4.0/gtk-dark.css" "$HOME_DIR/.config/gtk-4.0/gtk-dark.css"
@@ -177,25 +180,36 @@ fi
 
 echo "[5/8] Restoring dotfiles, custom scripts, desktop entries & helpers..."
 cp "$REPO_DIR/config/gtk-3.0/gtk.css" "$HOME_DIR/.config/gtk-3.0/gtk.css"
+cp "$REPO_DIR/config/gtk-3.0/gtk-dark.css" "$HOME_DIR/.config/gtk-3.0/gtk-dark.css"
+cp "$REPO_DIR/config/gtk-3.0/gtk-light.css" "$HOME_DIR/.config/gtk-3.0/gtk-light.css"
 cp "$REPO_DIR/config/gtk-3.0/settings.ini" "$HOME_DIR/.config/gtk-3.0/settings.ini"
 cp "$REPO_DIR/config/gtk-4.0/settings.ini" "$HOME_DIR/.config/gtk-4.0/settings.ini"
 cp "$REPO_DIR/config/gtkrc-2.0" "$HOME_DIR/.gtkrc-2.0"
-cp "$REPO_DIR/config/starship.toml" "$HOME_DIR/.config/starship.toml"
+cp "$REPO_DIR/config/starship-dark.toml" "$HOME_DIR/.config/starship-dark.toml"
+cp "$REPO_DIR/config/starship-light.toml" "$HOME_DIR/.config/starship-light.toml"
+ln -sf "$HOME_DIR/.config/starship-dark.toml" "$HOME_DIR/.config/starship.toml"
+cp "$REPO_DIR/config/kitty/theme-dark.conf" "$HOME_DIR/.config/kitty/theme-dark.conf"
+cp "$REPO_DIR/config/kitty/theme-light.conf" "$HOME_DIR/.config/kitty/theme-light.conf"
+ln -sf "$HOME_DIR/.config/kitty/theme-dark.conf" "$HOME_DIR/.config/kitty/theme.conf"
 cp "$REPO_DIR/config/fastfetch/goddess-hana-portrait.png" "$HOME_DIR/.config/fastfetch/"
+cp "$REPO_DIR/config/fastfetch/goddess-hana-portrait-light.png" "$HOME_DIR/.config/fastfetch/"
 cp "$REPO_DIR/config/fastfetch/anime-logo.txt" "$HOME_DIR/.config/fastfetch/"
 cp "$REPO_DIR/config/xfce4/panel/whiskermenu-7.rc" "$HOME_DIR/.config/xfce4/panel/"
 cp "$REPO_DIR/config/xfce4/helpers.rc" "$HOME_DIR/.config/xfce4/"
 cp "$REPO_DIR/config/xfce4/terminal/terminalrc" "$HOME_DIR/.config/xfce4/terminal/"
 cp "$REPO_DIR/config/autostart/"*.desktop "$HOME_DIR/.config/autostart/" 2>/dev/null || true
 cp "$REPO_DIR/config/antigravity-cli/settings.json" "$HOME_DIR/.gemini/antigravity-cli/settings.json"
+echo "dark" > "$HOME_DIR/.config/obsidian-theme-mode"
 
 render_template "$REPO_DIR/config/kitty/kitty.conf" "$HOME_DIR/.config/kitty/kitty.conf"
-render_template "$REPO_DIR/config/fastfetch/config.jsonc" "$HOME_DIR/.config/fastfetch/config.jsonc"
+render_template "$REPO_DIR/config/fastfetch/config-dark.jsonc" "$HOME_DIR/.config/fastfetch/config-dark.jsonc"
+render_template "$REPO_DIR/config/fastfetch/config-light.jsonc" "$HOME_DIR/.config/fastfetch/config-light.jsonc"
+ln -sf "$HOME_DIR/.config/fastfetch/config-dark.jsonc" "$HOME_DIR/.config/fastfetch/config.jsonc"
 render_template "$REPO_DIR/docs/hyprland-keybinds.csv" "$HOME_DIR/Documents/hyprland-keybinds.csv"
 render_template "$REPO_DIR/shell/bashrc" "$HOME_DIR/.bashrc"
 render_template "$REPO_DIR/shell/zshrc" "$HOME_DIR/.zshrc"
 
-for script in spotlight-search keybinds-cheatsheet kitty-admin connectivity-center pair-ps5-controller apply-boot-and-login-rice.sh ladybird moonlight steam; do
+for script in spotlight-search keybinds-cheatsheet kitty-admin connectivity-center pair-ps5-controller toggle-theme apply-boot-and-login-rice.sh ladybird moonlight steam; do
   render_template "$REPO_DIR/bin/$script" "$HOME_DIR/bin/$script"
   chmod +x "$HOME_DIR/bin/$script"
 done
@@ -203,8 +217,9 @@ done
 mkdir -p "$HOME_DIR/.config/btop/themes"
 cp "$REPO_DIR/config/btop/btop.conf" "$HOME_DIR/.config/btop/"
 cp "$REPO_DIR/config/btop/themes/obsidian-mono.theme" "$HOME_DIR/.config/btop/themes/"
+cp "$REPO_DIR/config/btop/themes/ivory-mono.theme" "$HOME_DIR/.config/btop/themes/"
 
-for d in spotlight-search.desktop keybinds-cheatsheet.desktop kitty.desktop antigravity.desktop task-manager.desktop connectivity-center.desktop; do
+for d in spotlight-search.desktop keybinds-cheatsheet.desktop kitty.desktop antigravity.desktop task-manager.desktop connectivity-center.desktop toggle-theme.desktop; do
   render_template "$REPO_DIR/local/share/applications/$d" "$HOME_DIR/.local/share/applications/$d"
 done
 render_template "$REPO_DIR/local/share/xfce4/helpers/kitty.desktop" "$HOME_DIR/.local/share/xfce4/helpers/kitty.desktop"
@@ -366,6 +381,7 @@ if command -v xfconf-query >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>b' -n -t string -s 'exo-open --launch WebBrowser'
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>e' -n -t string -s 'thunar'
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>r' -n -t string -s "$HOME_DIR/bin/spotlight-search"
+  xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Shift><Super>t' -n -t string -s "$HOME_DIR/bin/toggle-theme"
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>n' -n -t string -s "$HOME_DIR/bin/connectivity-center"
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>l' -n -t string -s 'dm-tool lock'
   xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>m' -n -t string -s 'xfce4-session-logout'

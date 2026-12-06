@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Instant Dark (Obsidian-Mono) <-> Light (Ivory-Mono) Monochrome Theme Switcher
+# Usage: toggle-theme [dark|light|status]
+# ==============================================================================
+set -euo pipefail
+
+STATE_FILE="$HOME/.config/obsidian-theme-mode"
+CUR_MODE="dark"
+if [[ -f "$STATE_FILE" ]]; then
+  CUR_MODE="$(tr -d '[:space:]' < "$STATE_FILE")"
+fi
+
+REQ="${1:-toggle}"
+case "$REQ" in
+  status)
+    echo "$CUR_MODE"
+    exit 0
+    ;;
+  dark|light)
+    TARGET="$REQ"
+    ;;
+  toggle|"")
+    if [[ "$CUR_MODE" == "light" ]]; then
+      TARGET="dark"
+    else
+      TARGET="light"
+    fi
+    ;;
+  *)
+    echo "Usage: $0 [dark|light|toggle|status]"
+    exit 1
+    ;;
+esac
+
+if [[ "$TARGET" == "light" ]]; then
+  GTK_THEME="Ivory-Mono"
+  ICON_THEME="Papirus"
+  PREFER_DARK="0"
+  PANEL_DARK="false"
+  PORTAL_SCHEME="prefer-light"
+  WALL="$HOME/Pictures/Wallpapers/goddess-hana-light-1366x768.png"
+  BTOP_THEME="ivory-mono"
+  LABEL="Light Mode (Ivory-Mono)"
+else
+  GTK_THEME="Obsidian-Mono"
+  ICON_THEME="Papirus-Dark"
+  PREFER_DARK="1"
+  PANEL_DARK="true"
+  PORTAL_SCHEME="prefer-dark"
+  WALL="$HOME/Pictures/Wallpapers/goddess-hana-1366x768.png"
+  BTOP_THEME="obsidian-mono"
+  LABEL="Dark Mode (Obsidian-Mono)"
+fi
+
+echo "$TARGET" > "$STATE_FILE"
+
+# 1. GTK 3, GTK 4, GTK 2
+cp "$HOME/.config/gtk-3.0/gtk-${TARGET}.css" "$HOME/.config/gtk-3.0/gtk.css"
+ln -sf "$HOME/.themes/${GTK_THEME}/gtk-4.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css"
+if [[ -f "$HOME/.themes/${GTK_THEME}/gtk-4.0/gtk-dark.css" ]]; then
+  ln -sf "$HOME/.themes/${GTK_THEME}/gtk-4.0/gtk-dark.css" "$HOME/.config/gtk-4.0/gtk-dark.css"
+else
+  ln -sf "$HOME/.themes/${GTK_THEME}/gtk-4.0/gtk.css" "$HOME/.config/gtk-4.0/gtk-dark.css"
+fi
+
+cat > "$HOME/.config/gtk-3.0/settings.ini" <<EOF
+[Settings]
+gtk-application-prefer-dark-theme=${PREFER_DARK}
+gtk-theme-name=${GTK_THEME}
+gtk-icon-theme-name=${ICON_THEME}
+gtk-cursor-theme-name=Bibata-Modern-Classic
+gtk-cursor-theme-size=24
+gtk-font-name=Inter 10
+gtk-xft-antialias=1
+gtk-xft-hinting=1
+gtk-xft-hintstyle=hintslight
+gtk-xft-rgba=rgb
+EOF
+
+cat > "$HOME/.config/gtk-4.0/settings.ini" <<EOF
+[Settings]
+gtk-application-prefer-dark-theme=${PREFER_DARK}
+gtk-theme-name=${GTK_THEME}
+gtk-icon-theme-name=${ICON_THEME}
+gtk-cursor-theme-name=Bibata-Modern-Classic
+gtk-cursor-theme-size=24
+gtk-font-name=Inter 10
+EOF
+
+cat > "$HOME/.gtkrc-2.0" <<EOF
+gtk-theme-name="${GTK_THEME}"
+gtk-icon-theme-name="${ICON_THEME}"
+gtk-cursor-theme-name="Bibata-Modern-Classic"
+gtk-font-name="Inter 10"
+EOF
+
+# 2. Terminal Ecosystem (Kitty live-reload + Starship + Fastfetch + btop)
+ln -sf "$HOME/.config/kitty/theme-${TARGET}.conf" "$HOME/.config/kitty/theme.conf"
+ln -sf "$HOME/.config/starship-${TARGET}.toml" "$HOME/.config/starship.toml"
+ln -sf "$HOME/.config/fastfetch/config-${TARGET}.jsonc" "$HOME/.config/fastfetch/config.jsonc"
+if [[ -f "$HOME/.config/btop/btop.conf" ]]; then
+  sed -i "s|^color_theme = .*|color_theme = \"${BTOP_THEME}\"|" "$HOME/.config/btop/btop.conf"
+fi
+pkill -USR1 -x kitty 2>/dev/null || true
+
+# 3. gsettings / XDG Desktop Portal & Flatpaks
+if command -v gsettings >/dev/null 2>&1; then
+  gsettings set org.gnome.desktop.interface color-scheme "$PORTAL_SCHEME" || true
+  gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME" || true
+  gsettings set org.gnome.desktop.interface icon-theme "$ICON_THEME" || true
+fi
+if command -v flatpak >/dev/null 2>&1; then
+  flatpak override --user --env="GTK_THEME=${GTK_THEME}" >/dev/null 2>&1 || true
+fi
+
+# 4. XFCE Live Settings (GTK, XFWM4, Panel, Wallpaper)
+if command -v xfconf-query >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
+  xfconf-query -c xsettings -p /Net/ThemeName -s "$GTK_THEME"
+  xfconf-query -c xsettings -p /Net/IconThemeName -s "$ICON_THEME"
+  xfconf-query -c xfwm4 -p /general/theme -s "$GTK_THEME"
+  xfconf-query -c xfce4-panel -p /panels/dark-mode -n -t bool -s "$PANEL_DARK"
+
+  if [[ -f "$WALL" ]]; then
+    for prop in $(xfconf-query -c xfce4-desktop -l | grep -E 'last-image$|image-path$'); do
+      xfconf-query -c xfce4-desktop -p "$prop" -s "$WALL"
+    done
+  fi
+
+  xfce4-panel -r >/dev/null 2>&1 || true
+fi
+
+if command -v notify-send >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
+  notify-send -u low -t 2500 "Theme Switched" "$LABEL" 2>/dev/null || true
+fi
+
+echo "Switched to $LABEL"

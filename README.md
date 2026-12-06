@@ -9,8 +9,17 @@
 
 <br>
 
-### Desktop
-![Desktop](screenshots/desktop.png)
+### Desktop — Dark & Light (`Super + Shift + T`)
+<table>
+  <tr>
+    <td align="center"><b>Obsidian-Mono (Dark)</b></td>
+    <td align="center"><b>Ivory-Mono (Light)</b></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/desktop.png" alt="Dark Desktop" /></td>
+    <td><img src="screenshots/desktop-light.png" alt="Light Desktop" /></td>
+  </tr>
+</table>
 
 ### Terminal (`Super + Enter`)
 ![Terminal](screenshots/terminal.png)
@@ -63,6 +72,7 @@ sudo ~/bin/apply-boot-and-login-rice.sh
 | `Super + F` / `Super + V` | Fullscreen / Maximize |
 | `Super + Arrows` | Tile Half (`Shift`/`Ctrl` + `Left`/`Right` for quarters) |
 | `Super + 1..4` / `Shift + 1..4` | Switch / Move Window to Workspace 1–4 |
+| `Super + Shift + T` | Toggle Dark / Light Mode (`Obsidian-Mono` ↔ `Ivory-Mono`) |
 | `Super + N` | Connectivity Center (Wi-Fi, Bluetooth & PS5 Pairing) |
 | `Ctrl + Shift + M` | Task Manager (`btop`) |
 | `Super + L` / `Super + M` | Lock Screen / Logout |

@@ -1,0 +1,93 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+format = """
+[╭─](fg:#71717a)\
+[](fg:#111114)\
+$os\
+$username\
+[](bg:#d4d4dc fg:#111114)\
+$directory\
+[](fg:#d4d4dc bg:#e4e4e8)\
+$git_branch\
+$git_status\
+[](fg:#e4e4e8 bg:#ececf0)\
+$python\
+$nodejs\
+$rust\
+$golang\
+$c\
+$cmd_duration\
+[](fg:#ececf0)\
+$line_break\
+[╰─](fg:#71717a)$character"""
+
+[os]
+disabled = false
+style = "bg:#111114 fg:#f4f4f5 bold"
+
+[os.symbols]
+Arch = "✦ 󰣇 "
+Linux = "✦ 󰣇 "
+
+[username]
+show_always = true
+style_user = "bg:#111114 fg:#f4f4f5 bold"
+style_root = "bg:#dc2626 fg:#ffffff bold"
+format = '[$user ]($style)'
+
+[directory]
+style = "fg:#111114 bg:#d4d4dc bold"
+format = "[ 󰉋 $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[directory.substitutions]
+"Documents" = "󰈙 Docs"
+"Downloads" = " DL"
+"Music" = "󰝚 Music"
+"Pictures" = " Pics"
+"Wallpapers" = "󰸉 Walls"
+
+[git_branch]
+symbol = "󰊢"
+style = "bg:#e4e4e8 fg:#18181b bold"
+format = '[ $symbol $branch ]($style)'
+
+[git_status]
+style = "bg:#e4e4e8 fg:#27272a bold"
+format = '[$all_status$ahead_behind ]($style)'
+
+[python]
+symbol = "󰌠"
+style = "bg:#ececf0 fg:#27272a bold"
+format = '[ $symbol ($version) ]($style)'
+
+[nodejs]
+symbol = "󰎙"
+style = "bg:#ececf0 fg:#27272a bold"
+format = '[ $symbol ($version) ]($style)'
+
+[rust]
+symbol = "󱘗"
+style = "bg:#ececf0 fg:#27272a bold"
+format = '[ $symbol ($version) ]($style)'
+
+[golang]
+symbol = "󰟓"
+style = "bg:#ececf0 fg:#27272a bold"
+format = '[ $symbol ($version) ]($style)'
+
+[c]
+symbol = ""
+style = "bg:#ececf0 fg:#27272a bold"
+format = '[ $symbol ($version) ]($style)'
+
+[cmd_duration]
+min_time = 1500
+style = "bg:#ececf0 fg:#52525b bold"
+format = '[ 󱎫 $duration ]($style)'
+
+[character]
+success_symbol = "[❯](bold #111114) "
+error_symbol = "[❯](bold #dc2626) "
+vimcmd_symbol = "[❮](bold #52525b) "

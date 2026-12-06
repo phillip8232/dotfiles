@@ -31,6 +31,7 @@ Workspaces,Super + [,Previous Workspace,xfwm4: left_workspace_key
 Workspaces,Super + ],Next Workspace,xfwm4: right_workspace_key
 Workspaces,Super + Shift + [,Move Window to Previous Workspace,xfwm4: move_window_left_workspace_key
 Workspaces,Super + Shift + ],Move Window to Next Workspace,xfwm4: move_window_right_workspace_key
+System & Media,Super + Shift + T,Toggle Light / Dark Mode (Ivory / Obsidian),__HOME__/bin/toggle-theme
 System & Media,Super + N,Connectivity Center (Wi-Fi & Bluetooth),__HOME__/bin/connectivity-center
 System & Media,Super + L,Lock Screen (Goddess Hana LightDM),dm-tool lock
 System & Media,Super + M,Logout / Session Menu (exit),xfce4-session-logout
